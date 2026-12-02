@@ -1,8 +1,8 @@
-import { AppState } from '@/components/App/AppState';
-import { makeAppState, makeSidebarState } from '@/test-utils/stateMocks';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { AppState } from '@/components/App/AppState';
+import { makeAppState, makeSidebarState } from '@/test-utils/stateMocks';
 import { SidebarState } from '../Panes';
 import AppContent from './AppContent';
 
@@ -28,7 +28,9 @@ vi.mock('@/components/ui/Resizer', () => ({
     onResizeEnd?: () => void;
     onDoubleClick?: () => void;
   }) => (
-    <div
+    <button
+      type="button"
+      aria-label="Resize"
       data-testid="resizer"
       onMouseDown={onResizeStart}
       onMouseUp={onResizeEnd}

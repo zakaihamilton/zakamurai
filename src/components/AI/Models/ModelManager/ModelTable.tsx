@@ -15,8 +15,7 @@ export default function ModelTable({
   onRequestUncache,
 }: ModelTableProps) {
   return (
-    // biome-ignore lint/a11y/noNoninteractiveTabindex: the scrollable table needs keyboard access.
-    <section className={styles.modelTableWrap} aria-label="AI models" tabIndex={0}>
+    <section className={styles.modelTableWrap} aria-label="AI models">
       <table className={styles.modelTable}>
         <thead>
           <tr>

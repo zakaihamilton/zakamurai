@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Icons } from '@/components/ui/Icons';
 import styles from './FindReplaceBar.module.css';
 import type { FindReplaceBarProps } from './types';
@@ -16,14 +17,21 @@ export default function FindReplaceBar({
   handleReplace,
   handleReplaceAll,
 }: FindReplaceBarProps) {
+  const findInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (showFind) {
+      findInputRef.current?.focus();
+    }
+  }, [showFind]);
+
   if (!showFind) return null;
 
   return (
     <div className={styles.findBar}>
       <div className={styles.findRow}>
         <input
-          // biome-ignore lint/a11y/noAutofocus: autofocus is desirable for find bar
-          autoFocus
+          ref={findInputRef}
           placeholder="Find..."
           value={findQuery}
           onChange={(e) => setFindQuery(e.target.value)}

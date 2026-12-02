@@ -1,3 +1,6 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { describe, expect, it, vi } from 'vitest';
 import { AppState } from '@/components/App/AppState';
 import { PromptState, SidebarState, TabState } from '@/components/App/Panes';
 import {
@@ -6,9 +9,6 @@ import {
   makeSidebarState,
   makeTabState,
 } from '@/test-utils/stateMocks';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { ReactNode } from 'react';
-import { describe, expect, it, vi } from 'vitest';
 import WorkspaceArea from './WorkspaceArea';
 
 const previewModule = vi.hoisted(() => ({
@@ -36,7 +36,9 @@ vi.mock('@/components/ui/Resizer', () => ({
     onResizeEnd?: () => void;
     onDoubleClick?: () => void;
   }) => (
-    <div
+    <button
+      type="button"
+      aria-label="Resize"
       data-testid="resizer"
       onMouseDown={onResizeStart}
       onMouseUp={onResizeEnd}

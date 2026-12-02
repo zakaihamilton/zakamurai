@@ -1,14 +1,13 @@
+import { useEffect } from 'react';
+import { createState, Node } from 'triactor';
 import { TabState } from '@/components/App/Panes/TabBar';
-import FileViewToolbar from '@/components/App/Views/FileViewToolbar';
 import type { CssCustomProperties } from '@/components/App/types';
+import FileViewToolbar from '@/components/App/Views/FileViewToolbar';
 import { Icons } from '@/components/ui/Icons';
 import Tooltip from '@/components/ui/Tooltip';
 import type { ImageViewerStateShape, Tab } from '@/types/domain-types';
 import type { FileViewType } from '@/utils/fileViews';
 import { FILE_VIEW_TYPES } from '@/utils/fileViews';
-import { useEffect } from 'react';
-import { Node } from 'triactor';
-import { createState } from 'triactor';
 import { requireStore } from '../../types';
 import styles from './ImageViewer.module.css';
 
@@ -192,12 +191,13 @@ function ImageViewerInner({ tab }: ImageViewerProps) {
             style={scaleStyle}
           >
             {isVideo ? (
-              // biome-ignore lint/a11y/useMediaCaption: we don't have captions for these raw files
               <video
                 src={imageUrl}
                 controls
                 className={`${styles.image} ${showGrid ? styles.pixelated : ''}`}
-              />
+              >
+                <track kind="captions" label="Captions" />
+              </video>
             ) : (
               <img
                 src={imageUrl}

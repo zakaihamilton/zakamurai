@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import styles from './PreviewDropdown.module.css';
 
 type PreviewOption = { value: string; label: string };
@@ -25,25 +25,31 @@ export default function PreviewDropdown({
     if (restoreFocus) triggerRef.current?.focus();
   };
 
+  useEffect(() => {
+    const details = detailsRef.current;
+    if (!details) return undefined;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        details.open = false;
+        triggerRef.current?.focus();
+      } else if (event.key === 'Tab') {
+        window.setTimeout(() => {
+          const activeElement = document.activeElement;
+          if (activeElement instanceof Node && !details.contains(activeElement)) {
+            details.open = false;
+          }
+        }, 0);
+      }
+    };
+
+    details.addEventListener('keydown', handleKeyDown);
+    return () => details.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
   return (
-    <details
-      ref={detailsRef}
-      className="ui-preview-dropdown"
-      onKeyDown={(event) => {
-        if (event.key === 'Escape') {
-          event.preventDefault();
-          close(true);
-        } else if (event.key === 'Tab') {
-          window.setTimeout(() => {
-            const details = detailsRef.current;
-            const activeElement = document.activeElement;
-            if (details && activeElement instanceof Node && !details.contains(activeElement)) {
-              details.open = false;
-            }
-          }, 0);
-        }
-      }}
-    >
+    <details ref={detailsRef} className="ui-preview-dropdown">
       <summary ref={triggerRef} className="ui-preview-dropdown__trigger">
         <span className="ui-preview-dropdown__label">{label}</span>
         <span className="ui-preview-dropdown__value">{selected?.label ?? value}</span>

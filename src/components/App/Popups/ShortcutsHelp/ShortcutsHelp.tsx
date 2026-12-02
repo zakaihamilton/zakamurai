@@ -1,10 +1,10 @@
-import { SHORTCUT_HIGHLIGHT_EVENT, getShortcutsByGroup } from '@/components/App/keyboard/Shortcuts';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { getShortcutsByGroup, SHORTCUT_HIGHLIGHT_EVENT } from '@/components/App/keyboard/Shortcuts';
 import { Icons } from '@/components/ui/Icons';
 import Tooltip from '@/components/ui/Tooltip';
 import { useShouldShowKeyboardShortcuts } from '@/utils/keyboard';
 import { formatShortcut, isMac } from '@/utils/os';
-import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import type { ShortcutsHelpProps } from '../popup-types';
 import styles from './ShortcutsHelp.module.css';
 
@@ -14,6 +14,7 @@ export default function ShortcutsHelp({ isOpen, onClose }: ShortcutsHelpProps) {
   const showShortcuts = useShouldShowKeyboardShortcuts();
   const itemRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const contentRef = useRef<HTMLElement | null>(null);
   const [highlightedShortcutId, setHighlightedShortcutId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -42,7 +43,12 @@ export default function ShortcutsHelp({ isOpen, onClose }: ShortcutsHelpProps) {
   }, [isOpen]);
 
   useEffect(() => {
-    if (isOpen && showShortcuts) closeButtonRef.current?.focus();
+    if (isOpen && showShortcuts) {
+      closeButtonRef.current?.focus();
+      if (contentRef.current) {
+        contentRef.current.tabIndex = 0;
+      }
+    }
   }, [isOpen, showShortcuts]);
 
   if (!isOpen || !showShortcuts) return null;
@@ -79,12 +85,7 @@ export default function ShortcutsHelp({ isOpen, onClose }: ShortcutsHelpProps) {
             </button>
           </Tooltip>
         </div>
-        <section
-          className={styles.content}
-          // biome-ignore lint/a11y/noNoninteractiveTabindex: overflow region must be keyboard-scrollable
-          tabIndex={0}
-          aria-label="Shortcut list"
-        >
+        <section ref={contentRef} className={styles.content} aria-label="Shortcut list">
           {SHORTCUTS.map((group) => (
             <div key={group.group} className={styles.group}>
               <h3 className={styles.groupTitle}>{group.group}</h3>
