@@ -125,7 +125,7 @@ Useful focused commands:
 | `pnpm run test:promptfoo`       | Run static AI compliance checks without API keys                           |
 | `pnpm run ai:bench`             | Run local Build with AI cases with WebLLM, compilation, and preview checks |
 | `pnpm run check:architecture`   | Enforce project architecture rules                                         |
-| `pnpm run check:preview:deployment` | Smoke-test the deployed IDE and preview origin handshake                 |
+| `pnpm run check:preview:deployment`  | Smoke-test the deployed IDE and preview origin handshake                 |
 | `pnpm run check:runtime-assets` | Verify generated browser runtime assets                                    |
 | `pnpm run verify:ai`            | Run optional extended AI regression checks                                 |
 

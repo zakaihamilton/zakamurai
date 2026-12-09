@@ -5,8 +5,7 @@ const CHECKPOINT_APP = 'export default function App() { return <main>Saved check
 const LATEST_APP = 'export default function App() { return <main>Latest recovery edit</main>; }';
 const ORIGINAL_PROPOSAL =
   'export default function Proposed() { return <main>Original proposal</main>; }';
-const MODIFIED_PROPOSAL =
-  'export default function Proposed() { return <main>AI proposal</main>; }';
+const MODIFIED_PROPOSAL = 'export default function Proposed() { return <main>AI proposal</main>; }';
 
 const FILES = {
   'src/App.jsx': ORIGINAL_APP,
@@ -68,38 +67,37 @@ async function waitForWorkspace(page: import('@playwright/test').Page) {
 }
 
 test.describe('editor recovery across saved buffers and AI review', () => {
-  test(
-    'restores the latest edit and pending AI diff after reload, then undoes the proposal',
-    async ({ page }) => {
-      test.setTimeout(120_000);
+  test('restores the latest edit and pending AI diff after reload, then undoes the proposal', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
 
-      await page.goto('/icon.png');
-      await seedWorkspace(page, FILES, PENDING_DIFFS);
-      await page.goto('/');
-      await waitForWorkspace(page);
+    await page.goto('/icon.png');
+    await seedWorkspace(page, FILES, PENDING_DIFFS);
+    await page.goto('/');
+    await waitForWorkspace(page);
 
-      await page.getByText('App.jsx', { exact: true }).first().click();
-      const appEditor = page.getByRole('textbox', { name: 'Code editor: src/App.jsx' });
-      await expect(appEditor).toHaveValue(ORIGINAL_APP);
+    await page.getByText('App.jsx', { exact: true }).first().click();
+    const appEditor = page.getByRole('textbox', { name: 'Code editor: src/App.jsx' });
+    await expect(appEditor).toHaveValue(ORIGINAL_APP);
 
-      await appEditor.fill(CHECKPOINT_APP);
-      await page.waitForTimeout(3_500);
-      await appEditor.fill(LATEST_APP);
-      await page.reload();
-      await waitForWorkspace(page);
+    await appEditor.fill(CHECKPOINT_APP);
+    await page.waitForTimeout(3_500);
+    await appEditor.fill(LATEST_APP);
+    await page.reload();
+    await waitForWorkspace(page);
 
-      const restoredEditor = page.getByRole('textbox', { name: 'Code editor: src/App.jsx' });
-      await expect(restoredEditor).toHaveValue(LATEST_APP, { timeout: 30_000 });
+    const restoredEditor = page.getByRole('textbox', { name: 'Code editor: src/App.jsx' });
+    await expect(restoredEditor).toHaveValue(LATEST_APP, { timeout: 30_000 });
 
-      await page.getByText('Proposed.jsx', { exact: true }).first().click();
-      const proposalEditor = page.getByRole('textbox', {
-        name: 'Code editor: src/Proposed.jsx',
-      });
-      await expect(proposalEditor).toHaveValue(MODIFIED_PROPOSAL);
-      await expect(page.getByText('Review AI Changes:')).toBeVisible();
-      await page.getByText('Undo', { exact: true }).click();
-      await expect(proposalEditor).toHaveValue(ORIGINAL_PROPOSAL);
-      await expect(page.getByText('Review AI Changes:')).not.toBeVisible();
-    },
-  );
+    await page.getByText('Proposed.jsx', { exact: true }).first().click();
+    const proposalEditor = page.getByRole('textbox', {
+      name: 'Code editor: src/Proposed.jsx',
+    });
+    await expect(proposalEditor).toHaveValue(MODIFIED_PROPOSAL);
+    await expect(page.getByText('Review AI Changes:')).toBeVisible();
+    await page.getByText('Undo', { exact: true }).click();
+    await expect(proposalEditor).toHaveValue(ORIGINAL_PROPOSAL);
+    await expect(page.getByText('Review AI Changes:')).not.toBeVisible();
+  });
 });

@@ -59,8 +59,7 @@ export function preflightBuildCommand(
   return {
     commands,
     browserBundlerCommands,
-    usesBrowserBundler:
-      commands.length > 0 && browserBundlerCommands.length === commands.length,
+    usesBrowserBundler: commands.length > 0 && browserBundlerCommands.length === commands.length,
   };
 }
 

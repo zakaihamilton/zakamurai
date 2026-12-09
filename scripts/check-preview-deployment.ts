@@ -9,8 +9,7 @@ const FILES = {
     '',
     'createRoot(document.getElementById("root")).render(<App />);',
   ].join('\n'),
-  'src/App.jsx':
-    `export default function App() { return <main><h1>${SMOKE_HEADING}</h1></main>; }`,
+  'src/App.jsx': `export default function App() { return <main><h1>${SMOKE_HEADING}</h1></main>; }`,
   'package.json': JSON.stringify(
     {
       name: 'zakamurai-preview-deployment-smoke',

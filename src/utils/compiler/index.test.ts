@@ -57,8 +57,7 @@ vi.mock('./browser-bundler', () => ({
     return {
       commands,
       browserBundlerCommands,
-      usesBrowserBundler:
-        commands.length > 0 && browserBundlerCommands.length === commands.length,
+      usesBrowserBundler: commands.length > 0 && browserBundlerCommands.length === commands.length,
     };
   }),
   bundleBrowserProject: vi.fn().mockResolvedValue(true),
