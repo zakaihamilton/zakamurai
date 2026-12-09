@@ -1,7 +1,7 @@
-import { PromptState } from '@/components/App/Panes/Prompt/PromptState';
-import type { PromptUiStateShape } from '@/types/domain-types';
 import { useCallback } from 'react';
 import type { StateStore } from 'triactor';
+import { PromptState } from '@/components/App/Panes/Prompt/PromptState';
+import type { PromptUiStateShape } from '@/types/domain-types';
 
 export default function usePromptHistory(
   val: string,
@@ -38,7 +38,7 @@ export default function usePromptHistory(
 
   const addToHistory = useCallback(
     (userMsg: string) => {
-      if (!userMsg || !userMsg.trim()) {
+      if (!userMsg?.trim()) {
         promptUiState((draft) => {
           draft.val = '';
           draft.historyIndex = -1;

@@ -1,4 +1,4 @@
-import styles from './TokenNavigationSection.module.css';
+import styles from './TokenBreakdownSection.module.css';
 import type { TokenNavigationSectionProps } from './token-breakdown-types';
 
 export default function TokenNavigationSection({

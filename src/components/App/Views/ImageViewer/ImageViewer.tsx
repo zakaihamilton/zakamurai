@@ -199,13 +199,16 @@ function ImageViewerInner({ tab }: ImageViewerProps) {
                 <track kind="captions" label="Captions" />
               </video>
             ) : (
-              <img
-                src={imageUrl}
-                alt={fileName || 'Image'}
-                className={`${styles.image} ${showGrid ? styles.pixelated : ''} ${
-                  isSvg ? styles.svgImage : ''
-                }`}
-              />
+              <>
+                {/* biome-ignore lint/performance/noImgElement: Directly previews user-selected blob and SVG URLs. */}
+                <img
+                  src={imageUrl}
+                  alt={fileName || 'Image'}
+                  className={`${styles.image} ${showGrid ? styles.pixelated : ''} ${
+                    isSvg ? styles.svgImage : ''
+                  }`}
+                />
+              </>
             )}
           </div>
         ) : (

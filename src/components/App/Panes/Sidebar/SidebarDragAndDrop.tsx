@@ -1,12 +1,12 @@
-import { remapLastCodeTabPathInDraft } from '@/components/App/Panes/TabBar/TabStateUtils';
-import { remapEditorPathStateInDraft } from '@/components/App/Views/EditorArea/EditorBuffers';
-import type { FlatTreeRow } from '@/components/App/types';
-import { remapChangeSetPaths } from '@/components/Workspace';
-import type { SidebarStateShape, TabStateShape } from '@/types/domain-types';
 import { useCallback, useRef } from 'react';
 import type { Draft } from 'triactor';
-import { findNodeAtPath, getPathStr, moveNodeAtPath } from './TreeUtils';
+import { remapLastCodeTabPathInDraft } from '@/components/App/Panes/TabBar/TabStateUtils';
+import type { FlatTreeRow } from '@/components/App/types';
+import { remapEditorPathStateInDraft } from '@/components/App/Views/EditorArea/EditorBuffers';
+import { remapChangeSetPaths } from '@/components/Workspace';
+import type { SidebarStateShape, TabStateShape } from '@/types/domain-types';
 import type { UseSidebarDragAndDropParams } from './sidebar-types';
+import { findNodeAtPath, getPathStr, moveNodeAtPath } from './TreeUtils';
 
 const remapPrefix = (path: string, oldPrefix: string, newPrefix: string) =>
   path === oldPrefix || path.startsWith(`${oldPrefix}/`)
@@ -142,7 +142,7 @@ export default function useSidebarDragAndDrop({
           });
           return;
         }
-        if (!row.item.handle || row.item.handle.kind !== 'directory') {
+        if (row.item.handle?.kind !== 'directory') {
           addNotification?.('The destination folder is not available.', 'error');
           sidebarState((draft: Draft<SidebarStateShape>) => {
             draft.draggedItem = null;

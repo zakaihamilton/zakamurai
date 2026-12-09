@@ -1,3 +1,6 @@
+import type { RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import type { StateStore } from 'triactor';
 import type { FileSystemApi, FlatTreeRow, NormalizedTreeNode } from '@/components/App/types';
 import type {
   SidebarStateShape,
@@ -5,9 +8,7 @@ import type {
   TabStateShape,
   TreeNode,
 } from '@/types/domain-types';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
-import type { RefObject } from 'react';
-import type { StateStore } from 'triactor';
+import type { SidebarTreeRow } from './sidebar-types';
 import {
   flattenTree,
   insertCreateRow,
@@ -15,7 +16,6 @@ import {
   mergeFileSystemTree,
   normalizeChildren,
 } from './TreeUtils';
-import type { SidebarTreeRow } from './sidebar-types';
 
 type SidebarDataParams = {
   fs: FileSystemApi;
@@ -148,7 +148,7 @@ export default function useSidebarData({
     if (!tabState.activeTabId) return;
 
     const activeTab = tabState.openTabs?.find((tab) => tab.id === tabState.activeTabId);
-    if (!activeTab || activeTab.type !== 'file') return;
+    if (activeTab?.type !== 'file') return;
 
     const segments = tabState.activeTabId.split('/');
     if (segments.length <= 1) return;

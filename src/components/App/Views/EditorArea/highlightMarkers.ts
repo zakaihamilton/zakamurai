@@ -154,7 +154,7 @@ export function resolveTokensAndSearch({
       .map((part) => {
         // biome-ignore lint/suspicious/noControlCharactersInRegex: markers
         const match = part.match(/^\x01(\d+)\x02$/);
-        if (match) return resolveToken(Number.parseInt(match[1]));
+        if (match) return resolveToken(Number.parseInt(match[1], 10));
         return highlightText(part);
       })
       .join('');
@@ -168,7 +168,7 @@ export function resolveTokensAndSearch({
     .map((part) => {
       // biome-ignore lint/suspicious/noControlCharactersInRegex: markers
       const match = part.match(/^\x01(\d+)\x02$/);
-      if (match) return resolveToken(Number.parseInt(match[1]));
+      if (match) return resolveToken(Number.parseInt(match[1], 10));
       return highlightText(part);
     })
     .join('');

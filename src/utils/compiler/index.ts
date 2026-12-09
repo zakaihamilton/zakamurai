@@ -122,7 +122,7 @@ export class Compiler {
         this.onLog('package.json found. Installing dependencies...');
 
         const content = vfs.readFileSync('/package.json', 'utf8');
-        if (!content || !content.trim()) {
+        if (!content?.trim()) {
           throw new Error('package.json is empty or invalid');
         }
 

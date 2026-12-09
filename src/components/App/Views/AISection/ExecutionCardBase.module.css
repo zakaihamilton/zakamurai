@@ -1,0 +1,78 @@
+.executionNode {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: 0 0 var(--execution-card-width);
+  grid-template-rows: 34px auto;
+  gap: 12px;
+  width: var(--execution-card-width);
+  min-width: 0;
+  margin: 0;
+  transform-origin: center top;
+  will-change: transform;
+}
+
+.executionNode:first-child {
+  margin-top: 0;
+}
+
+.executionMarker {
+  position: relative;
+  z-index: 1;
+  display: var(--execution-marker-display, grid);
+  align-self: start;
+  width: 34px;
+  height: 34px;
+  margin: 0 auto;
+  place-items: center;
+  border: 1px solid var(--border-light);
+  border-radius: 50%;
+  color: var(--text-muted);
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--bg-input) 94%, transparent);
+}
+
+.executionCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--execution-card-height);
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--border-light) 92%, var(--accent));
+  border-radius: 18px;
+  padding: 8px;
+  background: var(--bg-input);
+  box-shadow:
+    0 9px 20px color-mix(in srgb, var(--text-main) 6%, transparent),
+    var(--shadow-sm);
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.executionCard::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: var(--border-light);
+  content: "";
+}
+
+.executionCard::after {
+  position: absolute;
+  right: -44px;
+  bottom: -52px;
+  width: 130px;
+  height: 130px;
+  border: 1px solid color-mix(in srgb, var(--accent) 14%, transparent);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}

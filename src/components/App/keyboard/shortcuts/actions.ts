@@ -1,9 +1,9 @@
+import type { ShortcutActionContext } from '@/components/App/types';
 import {
   createEffectiveFileContentsSnapshot,
   readEffectiveFileContent,
 } from '@/components/App/Views/EditorArea/EditorBuffers';
 import type { EditorStateDraft } from '@/components/App/Views/EditorArea/types';
-import type { ShortcutActionContext } from '@/components/App/types';
 import type { CursorPosition, NavigationHistoryEntry } from '@/types/domain-types';
 import {
   findClassInCss,
@@ -125,7 +125,7 @@ export const navigateToHistoryItem = (
 ) => {
   if (!editorState || !tabState) return;
   const history = editorState.navigationHistory;
-  if (!history || !history.stack) return;
+  if (!history?.stack) return;
   const item = history.stack[nextIndex];
   if (!item) return;
 

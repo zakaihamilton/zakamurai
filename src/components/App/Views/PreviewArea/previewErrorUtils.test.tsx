@@ -1,6 +1,6 @@
+import { describe, expect, it, vi } from 'vitest';
 import { asFetchImpl } from '@/test-utils/fetchMocks';
 import { asPartialError, asPreviewDocument } from '@/test-utils/previewMocks';
-import { describe, expect, it, vi } from 'vitest';
 import {
   createTransformErrorResponse,
   decodeResponseBody,
@@ -878,7 +878,7 @@ console.error("Transform failed");`;
     });
   });
 
-  describe('decodeResponseBody', () => {
+  describe('decodeResponseBody additional body types', () => {
     it('decodes Uint8Array and ArrayBufferView payloads', () => {
       const bytes = new TextEncoder().encode('module error');
       expect(decodeResponseBody(bytes)).toBe('module error');
@@ -891,7 +891,7 @@ console.error("Transform failed");`;
     });
   });
 
-  describe('formatUnhandledRejection', () => {
+  describe('formatUnhandledRejection stack truncation', () => {
     it('formats Error reasons with truncated stacks', () => {
       const error = new Error('boom');
       error.stack = ['Error: boom', 'at run (file.js:1:1)', 'at test (file.js:2:2)'].join('\n');
@@ -908,7 +908,7 @@ console.error("Transform failed");`;
     });
   });
 
-  describe('formatRuntimeError', () => {
+  describe('formatRuntimeError fallback behavior', () => {
     it('falls back to filename when message is missing', () => {
       expect(formatRuntimeError({ filename: '/preview/src/App.jsx' })).toContain(
         'Failed to load resource: /preview/src/App.jsx',
@@ -930,7 +930,7 @@ console.error("Transform failed");`;
     });
   });
 
-  describe('extractTransformErrorFromResponse', () => {
+  describe('extractTransformErrorFromResponse additional shapes', () => {
     it('returns raw text when transform header is set without stub comments', () => {
       const message = extractTransformErrorFromResponse({
         headers: { 'X-Transform-Error': 'true' },
@@ -940,7 +940,7 @@ console.error("Transform failed");`;
     });
   });
 
-  describe('normalizeTransformError', () => {
+  describe('normalizeTransformError legacy cases', () => {
     it('accepts unexpected closing errors with file locations', () => {
       const text =
         '/src/App.jsx:12:4\nUnexpected closing "div" tag does not match opening "section" tag';
@@ -948,7 +948,7 @@ console.error("Transform failed");`;
     });
   });
 
-  describe('resolveMissingExportError', () => {
+  describe('resolveMissingExportError validation cases', () => {
     it('fetches module errors using event.target.src when filename is missing', async () => {
       const fetchImpl = asFetchImpl(async () => ({
         ok: false,
