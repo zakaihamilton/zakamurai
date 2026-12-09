@@ -1,8 +1,8 @@
+import { useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Icons } from '@/components/ui/Icons';
 import Tooltip from '@/components/ui/Tooltip';
 import type { DialogProps } from '@/components/ui/types';
-import { useEffect, useId, useRef } from 'react';
-import { createPortal } from 'react-dom';
 import { notifyDialogFocusRestored } from '../focusRestore';
 import styles from './Dialog.module.css';
 
@@ -34,9 +34,11 @@ export default function Dialog({
     activeDialogStack.push(dialogId);
     openerRef.current = document.activeElement as HTMLElement | null;
     const dialog = dialogRef.current;
-    const focusable = dialog?.querySelectorAll<HTMLElement>(
-      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-    );
+    const getFocusableElements = () =>
+      dialog?.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+    const focusable = getFocusableElements();
     const confirmButton = dialog?.querySelector<HTMLElement>('button[data-dialog-confirm]');
     (
       dialog?.querySelector<HTMLElement>(
@@ -56,9 +58,11 @@ export default function Dialog({
         }
         return;
       }
-      if (event.key !== 'Tab' || !focusable?.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
+      if (event.key !== 'Tab') return;
+      const currentFocusable = getFocusableElements();
+      if (!currentFocusable?.length) return;
+      const first = currentFocusable[0];
+      const last = currentFocusable[currentFocusable.length - 1];
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last.focus();
@@ -121,6 +125,7 @@ export default function Dialog({
             </div>
           )}
         </div>
+        <div className={styles.selectMenuRoot} data-select-menu-root="" />
         {footer !== undefined ? (
           footer
         ) : (

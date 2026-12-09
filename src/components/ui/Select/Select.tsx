@@ -1,8 +1,9 @@
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import { createState, Node as StateNode } from 'triactor';
 import { Icons } from '@/components/ui/Icons';
 import type { SelectOption, SelectProps } from '@/components/ui/types';
 import type { SelectStateShape } from '@/types/domain-types';
-import { useEffect, useRef } from 'react';
-import { Node, createState } from 'triactor';
 import styles from './Select.module.css';
 
 const SelectState = createState<SelectStateShape>('SelectState');
@@ -46,7 +47,7 @@ export default function Select({
   className = '',
 }: SelectProps) {
   return (
-    <Node id={id || 'Select'}>
+    <StateNode id={id || 'Select'}>
       <SelectInner
         id={id}
         label={label}
@@ -58,7 +59,7 @@ export default function Select({
         tabIndex={tabIndex}
         className={className}
       />
-    </Node>
+    </StateNode>
   );
 }
 
@@ -76,13 +77,21 @@ function SelectInner({
   const selectState = SelectState.useState(null, { isOpen: false, opensUp: false });
   const { isOpen = false, opensUp = false } = selectState || {};
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const dialogMenuRoot = wrapperRef.current
+    ?.closest('dialog')
+    ?.querySelector<HTMLElement>('[data-select-menu-root]');
+  const menuPortalTarget =
+    dialogMenuRoot ?? (typeof document === 'undefined' ? null : document.body);
   const selectedOption = options.find((option) => option.value === value) || options[0];
 
   useEffect(() => {
     if (!isOpen || !selectState) return undefined;
 
     const handlePointerDown = (event: PointerEvent) => {
-      if (!wrapperRef.current?.contains(event.target as Node)) {
+      const target = event.target as Node;
+      if (!wrapperRef.current?.contains(target) && !menuRef.current?.contains(target)) {
         selectState((draft) => {
           draft.isOpen = false;
         });
@@ -93,11 +102,67 @@ function SelectInner({
     return () => document.removeEventListener('pointerdown', handlePointerDown);
   }, [isOpen, selectState]);
 
+  useLayoutEffect(() => {
+    if (!isOpen || !selectState || !menuPortalTarget) return undefined;
+
+    const updateMenuPosition = () => {
+      const trigger = triggerRef.current;
+      const menu = menuRef.current;
+      if (!trigger || !menu) return;
+
+      const rect = trigger.getBoundingClientRect();
+      const boundary = findVerticalMenuBoundary(trigger);
+      const shouldOpenUp = shouldOpenSelectMenuUp(
+        rect.top,
+        rect.bottom,
+        boundary.top,
+        boundary.bottom,
+      );
+      const roomAbove = Math.max(0, rect.top - boundary.top - 6);
+      const roomBelow = Math.max(0, boundary.bottom - rect.bottom - 6);
+      const targetRect =
+        menuPortalTarget === document.body
+          ? { left: 0, top: 0, bottom: window.innerHeight }
+          : menuPortalTarget.getBoundingClientRect();
+
+      menu.style.left = `${rect.left - targetRect.left}px`;
+      menu.style.width = `${rect.width}px`;
+      menu.style.maxHeight = `${Math.min(
+        MENU_SPACE_REQUIRED,
+        window.innerHeight * 0.6,
+        shouldOpenUp ? roomAbove : roomBelow,
+      )}px`;
+
+      if (shouldOpenUp) {
+        menu.style.top = 'auto';
+        menu.style.bottom = `${targetRect.bottom - rect.top + 6}px`;
+      } else {
+        menu.style.bottom = 'auto';
+        menu.style.top = `${rect.bottom - targetRect.top + 6}px`;
+      }
+
+      if (shouldOpenUp !== opensUp) {
+        selectState((draft) => {
+          draft.opensUp = shouldOpenUp;
+        });
+      }
+    };
+
+    updateMenuPosition();
+    window.addEventListener('resize', updateMenuPosition);
+    window.addEventListener('scroll', updateMenuPosition, true);
+    return () => {
+      window.removeEventListener('resize', updateMenuPosition);
+      window.removeEventListener('scroll', updateMenuPosition, true);
+    };
+  }, [isOpen, menuPortalTarget, opensUp, selectState]);
+
   const selectOption = (nextValue: string) => {
     onChange?.(nextValue);
     selectState?.((draft) => {
       draft.isOpen = false;
     });
+    triggerRef.current?.focus();
   };
 
   return (
@@ -113,6 +178,7 @@ function SelectInner({
       <div className={styles.control}>
         <button
           id={id}
+          ref={triggerRef}
           type="button"
           aria-haspopup="menu"
           aria-expanded={isOpen}
@@ -145,38 +211,54 @@ function SelectInner({
           <span className={styles.triggerText}>{selectedOption?.label}</span>
           <Icons.ChevronDown />
         </button>
-        {isOpen && !disabled && (
-          <div
-            className={`${styles.menu} ${opensUp ? styles.menuAbove : ''}`}
-            aria-labelledby={id ? `${id}-label` : undefined}
-          >
-            {options.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                aria-pressed={option.value === value}
-                className={`${styles.option} ${option.value === value ? styles.optionSelected : ''}`}
-                onClick={() => selectOption(option.value)}
+        {isOpen && !disabled && menuPortalTarget
+          ? createPortal(
+              <div
+                ref={menuRef}
+                className={`${styles.menu} ${opensUp ? styles.menuAbove : ''} ${
+                  dialogMenuRoot ? styles.menuInDialog : ''
+                }`}
+                aria-labelledby={id ? `${id}-label` : undefined}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape') {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    selectState?.((draft) => {
+                      draft.isOpen = false;
+                    });
+                    triggerRef.current?.focus();
+                  }
+                }}
               >
-                <span className={styles.optionHeader}>
-                  <span className={styles.optionLabel}>{option.label}</span>
-                  {((option.badges?.length ?? 0) > 0 || option.badge) && (
-                    <span className={styles.optionBadges}>
-                      {(option.badges || [option.badge]).filter(Boolean).map((badge) => (
-                        <span key={badge} className={styles.optionBadge}>
-                          {badge}
+                {options.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-pressed={option.value === value}
+                    className={`${styles.option} ${option.value === value ? styles.optionSelected : ''}`}
+                    onClick={() => selectOption(option.value)}
+                  >
+                    <span className={styles.optionHeader}>
+                      <span className={styles.optionLabel}>{option.label}</span>
+                      {((option.badges?.length ?? 0) > 0 || option.badge) && (
+                        <span className={styles.optionBadges}>
+                          {(option.badges || [option.badge]).filter(Boolean).map((badge) => (
+                            <span key={badge} className={styles.optionBadge}>
+                              {badge}
+                            </span>
+                          ))}
                         </span>
-                      ))}
+                      )}
                     </span>
-                  )}
-                </span>
-                {option.description && (
-                  <span className={styles.optionDescription}>{option.description}</span>
-                )}
-              </button>
-            ))}
-          </div>
-        )}
+                    {option.description && (
+                      <span className={styles.optionDescription}>{option.description}</span>
+                    )}
+                  </button>
+                ))}
+              </div>,
+              menuPortalTarget,
+            )
+          : null}
       </div>
     </div>
   );

@@ -103,6 +103,13 @@
   overflow: hidden;
 }
 
+.selectMenuRoot {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+
 .message {
   margin: 0;
   color: var(--text-muted);
