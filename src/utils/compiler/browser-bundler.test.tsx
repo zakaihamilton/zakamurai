@@ -518,6 +518,9 @@ describe('browser-bundler', () => {
       ['tsc'],
       ['npx', 'vite', 'build', '--mode', 'production'],
     ]);
+    expect(__testables.parseBuildCommand('vite build --define "NAME=\\"x\\""')).toEqual([
+      ['vite', 'build', '--define', 'NAME="x"'],
+    ]);
     expect(() => __testables.parseBuildCommand('vite build | tee output')).toThrow(
       'Unsupported shell operator',
     );
