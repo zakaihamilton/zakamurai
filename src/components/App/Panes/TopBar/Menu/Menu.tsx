@@ -5,6 +5,7 @@ import { getProjectTemplates } from '@/components/Storage/InitialData';
 import ContextMenu from '@/components/ui/ContextMenu';
 import Dialog from '@/components/ui/Dialog';
 import { Icons } from '@/components/ui/Icons';
+import Select from '@/components/ui/Select';
 import Tooltip from '@/components/ui/Tooltip';
 import type { TopBarMenuStateShape } from '@/types/domain-types';
 import { formatShortcut } from '@/utils/os';
@@ -71,6 +72,7 @@ export default function TopBarMenu({
   };
 
   const isProcessing = isSystemProcessing || isAIProcessing;
+  const projectTemplates = getProjectTemplates();
 
   return (
     <>
@@ -192,27 +194,22 @@ export default function TopBarMenu({
             Choose a starter. Your current browser workspace will be replaced. Save it to Saved
             projects first if you want to keep a separate copy.
           </p>
-          <label htmlFor="new-project-template">Starter template</label>
-          <select
+          <Select
             id="new-project-template"
+            label="Starter template"
             value={selectedTemplateId}
-            onChange={(event) =>
+            options={projectTemplates.map((template) => ({
+              value: template.id,
+              label: template.name,
+            }))}
+            onChange={(value) =>
               topBarMenuState((draft) => {
-                draft.selectedTemplateId = event.target.value;
+                draft.selectedTemplateId = value;
               })
             }
-          >
-            {getProjectTemplates().map((template) => (
-              <option value={template.id} key={template.id}>
-                {template.name}
-              </option>
-            ))}
-          </select>
+          />
           <p className={styles.templateDescription}>
-            {
-              getProjectTemplates().find((template) => template.id === selectedTemplateId)
-                ?.description
-            }
+            {projectTemplates.find((template) => template.id === selectedTemplateId)?.description}
           </p>
         </div>
       </Dialog>
