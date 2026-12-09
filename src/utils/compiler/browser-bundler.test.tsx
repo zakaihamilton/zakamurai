@@ -461,6 +461,26 @@ describe('browser-bundler', () => {
     ).toThrow('Browser builds do not support --config');
   });
 
+  it('distinguishes non-browser, mixed, and config-free browser build sequences', () => {
+    const nonBrowser = preflightBuildCommand(vfs(), 'tsc');
+    expect(nonBrowser).toMatchObject({
+      browserBundlerCommands: [],
+      usesBrowserBundler: false,
+    });
+
+    const mixed = preflightBuildCommand(vfs(), 'tsc && vite build');
+    expect(mixed).toMatchObject({
+      browserBundlerCommands: [['vite', 'build']],
+      usesBrowserBundler: false,
+    });
+
+    const browser = preflightBuildCommand(vfs(), 'vite build');
+    expect(browser).toMatchObject({
+      browserBundlerCommands: [['vite', 'build']],
+      usesBrowserBundler: true,
+    });
+  });
+
   it('uses dist-relative generated HTML asset URLs for session-scoped previews', () => {
     const html = __testables.createHtml(
       vfs({
