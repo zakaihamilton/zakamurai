@@ -2,7 +2,6 @@ import ContextMenu from '@/components/ui/ContextMenu';
 import { Icons } from '@/components/ui/Icons';
 import Tooltip from '@/components/ui/Tooltip';
 import { isMediaFile } from '@/utils/file';
-import sharedStyles from '../ContextMenuShared.module.css';
 import styles from './TabContextMenu.module.css';
 import type { TabContextMenuProps } from './tab-types';
 
@@ -42,8 +41,8 @@ export default function TabContextMenu({
 
   return (
     <ContextMenu position={position} onClose={onClose}>
-      <div className={sharedStyles.contextMenuHeader}>
-        <span className={`${sharedStyles.headerTypeIcon} ${sharedStyles.headerTypeIconAccent}`}>
+      <div className={styles.contextMenuHeader}>
+        <span className={`${styles.headerTypeIcon} ${styles.headerTypeIconAccent}`}>
           {tab.type === 'logs' ? (
             <Icons.BotSmall />
           ) : tab.type === 'preview' ? (
@@ -60,16 +59,16 @@ export default function TabContextMenu({
             <Icons.File />
           )}
         </span>
-        <div className={sharedStyles.headerTextContainer}>
-          <Tooltip content={tab.label} className={sharedStyles.headerTooltip}>
-            <span className={sharedStyles.headerName}>{tab.label}</span>
+        <div className={styles.headerTextContainer}>
+          <Tooltip content={tab.label} className={styles.headerTooltip}>
+            <span className={styles.headerName}>{tab.label}</span>
           </Tooltip>
-          <Tooltip content={getSubLabel()} className={sharedStyles.headerTooltip}>
-            <span className={sharedStyles.headerPath}>{getSubLabel()}</span>
+          <Tooltip content={getSubLabel()} className={styles.headerTooltip}>
+            <span className={styles.headerPath}>{getSubLabel()}</span>
           </Tooltip>
         </div>
       </div>
-      <div className={sharedStyles.divider} />
+      <div className={styles.divider} />
 
       <button
         type="button"
@@ -159,7 +158,7 @@ export default function TabContextMenu({
         Close to the Right
       </button>
 
-      <div className={sharedStyles.divider} />
+      <div className={styles.divider} />
 
       <button
         type="button"
@@ -167,7 +166,7 @@ export default function TabContextMenu({
           onCloseAll();
           onClose();
         }}
-        className={`${sharedStyles.deleteOption} ${styles.contextMenuOption}`}
+        className={`${styles.deleteOption} ${styles.contextMenuOption}`}
       >
         <Icons.ListX />
         Close All Tabs

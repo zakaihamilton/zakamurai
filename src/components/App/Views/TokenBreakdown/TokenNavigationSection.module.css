@@ -1,0 +1,11 @@
+.sectionHeader {
+  composes: sectionHeader from "./TokenBreakdownSection.module.css";
+}
+
+.detailList {
+  composes: detailList from "./TokenBreakdownSection.module.css";
+}
+
+.muted {
+  composes: muted from "./TokenBreakdownSection.module.css";
+}

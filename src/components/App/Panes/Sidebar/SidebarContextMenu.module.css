@@ -1,3 +1,39 @@
+.contextMenuHeader {
+  composes: contextMenuHeader from "../ContextMenuShared.module.css";
+}
+
+.headerTypeIcon {
+  composes: headerTypeIcon from "../ContextMenuShared.module.css";
+}
+
+.headerTextContainer {
+  composes: headerTextContainer from "../ContextMenuShared.module.css";
+}
+
+.headerTooltip {
+  composes: headerTooltip from "../ContextMenuShared.module.css";
+}
+
+.headerName {
+  composes: headerName from "../ContextMenuShared.module.css";
+}
+
+.headerPath {
+  composes: headerPath from "../ContextMenuShared.module.css";
+}
+
+.divider {
+  composes: divider from "../ContextMenuShared.module.css";
+}
+
+.contextMenuOption {
+  composes: contextMenuOption from "../ContextMenuShared.module.css";
+}
+
+.deleteOption {
+  composes: deleteOption from "../ContextMenuShared.module.css";
+}
+
 .headerTypeIconFolder {
   color: var(--accent);
 }

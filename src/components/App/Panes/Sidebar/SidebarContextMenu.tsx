@@ -3,7 +3,6 @@ import { Icons } from '@/components/ui/Icons';
 import Tooltip from '@/components/ui/Tooltip';
 import { isMediaFile } from '@/utils/file';
 import { getFileViews } from '@/utils/fileViews';
-import sharedStyles from '../ContextMenuShared.module.css';
 import styles from './SidebarContextMenu.module.css';
 import type { SidebarContextMenuProps } from './sidebar-types';
 
@@ -25,12 +24,10 @@ export default function SidebarContextMenu({
 
   return (
     <ContextMenu position={position} onClose={onClose}>
-      <div className={sharedStyles.contextMenuHeader}>
+      <div className={styles.contextMenuHeader}>
         <span
-          className={`${sharedStyles.headerTypeIcon} ${
-            item.type === 'folder'
-              ? sharedStyles.headerTypeIconFolder
-              : sharedStyles.headerTypeIconFile
+          className={`${styles.headerTypeIcon} ${
+            item.type === 'folder' ? styles.headerTypeIconFolder : styles.headerTypeIconFile
           }`}
         >
           {isLoading ? (
@@ -43,26 +40,26 @@ export default function SidebarContextMenu({
             <Icons.File />
           )}
         </span>
-        <div className={sharedStyles.headerTextContainer}>
-          <Tooltip content={item.name} className={sharedStyles.headerTooltip}>
-            <span className={sharedStyles.headerName}>{item.name}</span>
+        <div className={styles.headerTextContainer}>
+          <Tooltip content={item.name} className={styles.headerTooltip}>
+            <span className={styles.headerName}>{item.name}</span>
           </Tooltip>
           <Tooltip
             content={item.isRoot ? item.name : `/${pathStr}`}
-            className={sharedStyles.headerTooltip}
+            className={styles.headerTooltip}
           >
-            <span className={sharedStyles.headerPath}>{item.isRoot ? 'Root' : `/${pathStr}`}</span>
+            <span className={styles.headerPath}>{item.isRoot ? 'Root' : `/${pathStr}`}</span>
           </Tooltip>
         </div>
       </div>
-      <div className={sharedStyles.divider} />
+      <div className={styles.divider} />
 
       {item.type === 'folder' && (
         <>
           <button
             type="button"
             onClick={() => onStartCreate('file')}
-            className={sharedStyles.contextMenuOption}
+            className={styles.contextMenuOption}
           >
             <Icons.FilePlus />
             New File
@@ -70,12 +67,12 @@ export default function SidebarContextMenu({
           <button
             type="button"
             onClick={() => onStartCreate('folder')}
-            className={sharedStyles.contextMenuOption}
+            className={styles.contextMenuOption}
           >
             <Icons.FolderPlus />
             New Folder
           </button>
-          <div className={sharedStyles.divider} />
+          <div className={styles.divider} />
         </>
       )}
       {item.type === 'file' && (
@@ -88,17 +85,17 @@ export default function SidebarContextMenu({
                 key={view.id}
                 type="button"
                 onClick={() => onOpenWith(view.id)}
-                className={sharedStyles.contextMenuOption}
+                className={styles.contextMenuOption}
               >
                 <Icon />
                 {view.label}
               </button>
             );
           })}
-          <div className={sharedStyles.divider} />
+          <div className={styles.divider} />
         </>
       )}
-      <button type="button" onClick={onStartRename} className={sharedStyles.contextMenuOption}>
+      <button type="button" onClick={onStartRename} className={styles.contextMenuOption}>
         <Icons.Edit />
         Rename
       </button>
@@ -106,7 +103,7 @@ export default function SidebarContextMenu({
         <button
           type="button"
           onClick={onStartDelete}
-          className={`${sharedStyles.deleteOption} ${sharedStyles.contextMenuOption}`}
+          className={`${styles.deleteOption} ${styles.contextMenuOption}`}
         >
           <Icons.Trash />
           Delete
