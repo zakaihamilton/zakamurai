@@ -3,6 +3,7 @@ import {
   ignoredBrowserViteConfig,
   isBrowserBundleCommand,
   parseBuildCommand,
+  preflightBuildCommand,
 } from './build-command';
 import { copyPublicFiles, createHtml, removeTree } from './dist-html';
 import type { EsbuildApi, EsbuildBuild, OnLog, PackageJson, VfsLike } from './types';
@@ -24,6 +25,7 @@ export {
   ignoredBrowserViteConfig,
   isBrowserBundleCommand,
   parseBuildCommand,
+  preflightBuildCommand,
 };
 
 let initializePromise: Promise<void> | undefined;
@@ -57,10 +59,11 @@ export async function bundleBrowserProject(
   packageJson: PackageJson,
   buildCommand: string,
   onLog: OnLog = () => {},
+  { configWarningAlreadyLogged = false }: { configWarningAlreadyLogged?: boolean } = {},
 ): Promise<{ entryPoint: string; files: string[] }> {
   assertBrowserBuildSupported(vfs, buildCommand);
   const ignoredConfig = ignoredBrowserViteConfig(vfs);
-  if (ignoredConfig) {
+  if (ignoredConfig && !configWarningAlreadyLogged) {
     onLog(
       `Ignoring ${ignoredConfig}; browser builds use supported defaults instead of executing Vite config.`,
     );

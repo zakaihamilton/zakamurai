@@ -4,6 +4,7 @@ import {
   __testables,
   assertBrowserBuildSupported,
   isBrowserBundleCommand,
+  preflightBuildCommand,
 } from './browser-bundler';
 import type { VfsLike } from './types';
 
@@ -441,6 +442,23 @@ describe('browser-bundler', () => {
     expect(() => assertBrowserBuildSupported(vfs({}), 'vite build --config custom.js')).toThrow(
       'do not support',
     );
+  });
+
+  it('preflights unsupported browser flags and reports ignored Vite config before install', () => {
+    const warning = vi.fn();
+    const result = preflightBuildCommand(vfs({ '/vite.config.ts': '' }), 'vite build', warning);
+
+    expect(result).toEqual({
+      commands: [['vite', 'build']],
+      browserBundlerCommands: [['vite', 'build']],
+      usesBrowserBundler: true,
+    });
+    expect(warning).toHaveBeenCalledWith(
+      'Ignoring vite.config.ts; browser builds use supported defaults instead of executing Vite config.',
+    );
+    expect(() =>
+      preflightBuildCommand(vfs(), 'vite build --config custom.vite.ts', warning),
+    ).toThrow('Browser builds do not support --config');
   });
 
   it('uses dist-relative generated HTML asset URLs for session-scoped previews', () => {

@@ -12,13 +12,56 @@ export function assertBrowserBuildSupported(vfs: VfsLike, buildCommand: string):
   // Presence of vite.config.* is common in Vite scaffolds. The browser bundler never executes
   // those files; it always uses supported defaults, so treat them as ignorable rather than fatal.
   void vfs;
-  if (/(?:^|\s)--(?:config|plugin|outDir|base|ssr|watch)(?:\s|=|$)/.test(buildCommand)) {
-    throw new Error('Browser builds do not support custom Vite/esbuild config files or plugins.');
+  const unsupportedOption = buildCommand.match(
+    /(?:^|\s)(--config|--plugin|--outDir|--base|--ssr|--watch)(?:\s|=|$)/,
+  )?.[1];
+  if (unsupportedOption) {
+    throw new Error(
+      `Browser builds do not support ${unsupportedOption}; remove it or use a standard Vite SPA build script.`,
+    );
   }
 }
 
 export function ignoredBrowserViteConfig(vfs: VfsLike): string | null {
   return BROWSER_IGNORED_VITE_CONFIGS.find((name) => vfs.existsSync(`/${name}`)) || null;
+}
+
+export type BuildCommandPreflight = {
+  commands: string[][];
+  browserBundlerCommands: string[][];
+  usesBrowserBundler: boolean;
+};
+
+/** Parse and validate browser-bundled commands before dependency installation begins. */
+export function preflightBuildCommand(
+  vfs: VfsLike,
+  buildCommand: string,
+  onLog: (message: string) => void = () => {},
+): BuildCommandPreflight {
+  const commands = parseBuildCommand(buildCommand);
+  const browserBundlerCommands = commands.filter(([command, ...args]) =>
+    isBrowserBundleCommand(command, args),
+  );
+
+  for (const command of browserBundlerCommands) {
+    assertBrowserBuildSupported(vfs, command.join(' '));
+  }
+
+  if (browserBundlerCommands.length > 0) {
+    const ignoredConfig = ignoredBrowserViteConfig(vfs);
+    if (ignoredConfig) {
+      onLog(
+        `Ignoring ${ignoredConfig}; browser builds use supported defaults instead of executing Vite config.`,
+      );
+    }
+  }
+
+  return {
+    commands,
+    browserBundlerCommands,
+    usesBrowserBundler:
+      commands.length > 0 && browserBundlerCommands.length === commands.length,
+  };
 }
 
 export function isBrowserBundleCommand(cmd: string, args: string[] = []): boolean {
