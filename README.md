@@ -91,6 +91,16 @@ Add `preview.zakamurai.com` in **Project Settings → Domains** and create the C
 
 Direct `*.vercel.app` deployment URLs cannot run workspace previews, even when the custom domains are configured. Open the IDE through its configured domain; previews run on the distinct preview domain. Use `pnpm run dev:same-origin` only for explicit local development when you accept the weaker isolation.
 
+After deployment, verify the configured IDE and preview domains with the Chromium smoke check:
+
+```bash
+export ZAKAMURAI_PREVIEW_SMOKE_IDE_ORIGIN=https://www.zakamurai.com
+export ZAKAMURAI_PREVIEW_SMOKE_PREVIEW_ORIGIN=https://preview.zakamurai.com
+pnpm run check:preview:deployment
+```
+
+The check builds a small in-memory project, opens it through the deployed preview bridge, and confirms that the IDE and preview use the expected distinct origins.
+
 ## Development
 
 For isolated, fixture-driven visual review without a project or model download, see [UI preview](./docs/ui-preview.md).
@@ -103,20 +113,21 @@ pnpm run verify
 
 Useful focused commands:
 
-| Command                         | Purpose                                                                    |
-| ------------------------------- | -------------------------------------------------------------------------- |
-| `pnpm run test`                 | Run the unit test suite                                                    |
-| `pnpm run test:coverage`        | Run unit tests with coverage thresholds                                    |
-| `pnpm run test:e2e`             | Run Chromium smoke tests                                                   |
-| `pnpm run test:visual`          | Run Chromium/WebKit visual regression and accessibility tests              |
-| `pnpm run test:visual:update`   | Regenerate visual baselines for the current platform                       |
-| `pnpm run test:visual:chromium` | Run Chromium visual regression tests                                       |
-| `pnpm run test:visual:webkit`   | Run WebKit visual regression tests                                         |
-| `pnpm run test:promptfoo`       | Run static AI compliance checks without API keys                           |
-| `pnpm run ai:bench`             | Run local Build with AI cases with WebLLM, compilation, and preview checks |
-| `pnpm run check:architecture`   | Enforce project architecture rules                                         |
-| `pnpm run check:runtime-assets` | Verify generated browser runtime assets                                    |
-| `pnpm run verify:ai`            | Run optional extended AI regression checks                                 |
+| Command                             | Purpose                                                                    |
+| ----------------------------------- | -------------------------------------------------------------------------- |
+| `pnpm run test`                     | Run the unit test suite                                                    |
+| `pnpm run test:coverage`            | Run unit tests with coverage thresholds                                    |
+| `pnpm run test:e2e`                 | Run Chromium smoke tests                                                   |
+| `pnpm run test:visual`              | Run Chromium/WebKit visual regression and accessibility tests              |
+| `pnpm run test:visual:update`       | Regenerate visual baselines for the current platform                       |
+| `pnpm run test:visual:chromium`     | Run Chromium visual regression tests                                       |
+| `pnpm run test:visual:webkit`       | Run WebKit visual regression tests                                         |
+| `pnpm run test:promptfoo`           | Run static AI compliance checks without API keys                           |
+| `pnpm run ai:bench`                 | Run local Build with AI cases with WebLLM, compilation, and preview checks |
+| `pnpm run check:architecture`       | Enforce project architecture rules                                         |
+| `pnpm run check:preview:deployment` | Smoke-test the deployed IDE and preview origin handshake                   |
+| `pnpm run check:runtime-assets`     | Verify generated browser runtime assets                                    |
+| `pnpm run verify:ai`                | Run optional extended AI regression checks                                 |
 
 Visual snapshots are platform-specific. Run `pnpm run test:visual:update` on the target CI platform to regenerate its baselines, then run `pnpm run test:visual` without the update flag to verify them.
 

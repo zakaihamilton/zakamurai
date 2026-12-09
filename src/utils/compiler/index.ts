@@ -4,7 +4,7 @@
  */
 
 import { reportDiagnostic } from '@/components/Diagnostics';
-import { isBrowserBundleCommand, parseBuildCommand } from './browser-bundler';
+import { parseBuildCommand, preflightBuildCommand } from './browser-bundler';
 import { getSharedContainer, initContainer, resetContainer } from './container';
 import { setupSmartDevServer } from './dev-server';
 import { scaffoldMissingFiles } from './scaffold';
@@ -21,20 +21,6 @@ function serializeCompilerOperation<T>(operation: () => Promise<T>): Promise<T> 
     () => undefined,
   );
   return queued;
-}
-
-function usesBrowserBundler(buildCommand: string | undefined): boolean {
-  if (!buildCommand) return false;
-  try {
-    const commands = parseBuildCommand(buildCommand);
-    return (
-      commands.length > 0 &&
-      commands.every(([command, ...args]) => isBrowserBundleCommand(command, args))
-    );
-  } catch {
-    // Preserve the existing command parser error later in compile(), where it is surfaced to the user.
-    return false;
-  }
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
@@ -136,10 +122,13 @@ export class Compiler {
 
         const scripts = packageJson.scripts as Record<string, string> | undefined;
         const buildCommand = scripts?.build;
+        const buildPreflight = buildCommand
+          ? preflightBuildCommand(vfs, buildCommand, this.onLog)
+          : { commands: [], browserBundlerCommands: [], usesBrowserBundler: false };
         const installPromise = npm.installFromPackageJson({
           // Vite/esbuild builds use our browser bundler, so installing lint/test tooling only
           // pulls unsupported development fixtures into the virtual runtime.
-          includeDev: !usesBrowserBundler(buildCommand),
+          includeDev: !buildPreflight.usesBrowserBundler,
           onProgress: (msg: string) => this.onLog(`[NPM] ${msg}`),
         });
 
@@ -152,9 +141,8 @@ export class Compiler {
 
           scaffoldMissingFiles(vfs, packageJson, this.onLog);
 
-          const { bundleBrowserProject, isBrowserBundleCommand, parseBuildCommand } =
-            await loadBrowserBundler();
-          const subCommands = parseBuildCommand(buildCommand);
+          const { bundleBrowserProject, isBrowserBundleCommand } = await loadBrowserBundler();
+          const subCommands = buildPreflight.commands;
 
           for (const parts of subCommands) {
             this.onPhase('executing');
@@ -170,7 +158,9 @@ export class Compiler {
             };
 
             if (isBrowserBundleCommand(cmd, args)) {
-              await bundleBrowserProject(vfs, packageJson, cmdString, this.onLog);
+              await bundleBrowserProject(vfs, packageJson, cmdString, this.onLog, {
+                configWarningAlreadyLogged: buildPreflight.browserBundlerCommands.length > 0,
+              });
             } else if (knownBinaries[cmd] && vfs.existsSync(knownBinaries[cmd])) {
               this.onLog(`Compiler: Routing pure-JS CLI '${cmd}' directly to Node runtime...`);
               const scriptPath = knownBinaries[cmd];

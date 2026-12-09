@@ -4,6 +4,7 @@ import {
   __testables,
   assertBrowserBuildSupported,
   isBrowserBundleCommand,
+  preflightBuildCommand,
 } from './browser-bundler';
 import type { VfsLike } from './types';
 
@@ -443,6 +444,43 @@ describe('browser-bundler', () => {
     );
   });
 
+  it('preflights unsupported browser flags and reports ignored Vite config before install', () => {
+    const warning = vi.fn();
+    const result = preflightBuildCommand(vfs({ '/vite.config.ts': '' }), 'vite build', warning);
+
+    expect(result).toEqual({
+      commands: [['vite', 'build']],
+      browserBundlerCommands: [['vite', 'build']],
+      usesBrowserBundler: true,
+    });
+    expect(warning).toHaveBeenCalledWith(
+      'Ignoring vite.config.ts; browser builds use supported defaults instead of executing Vite config.',
+    );
+    expect(() =>
+      preflightBuildCommand(vfs(), 'vite build --config custom.vite.ts', warning),
+    ).toThrow('Browser builds do not support --config');
+  });
+
+  it('distinguishes non-browser, mixed, and config-free browser build sequences', () => {
+    const nonBrowser = preflightBuildCommand(vfs(), 'tsc');
+    expect(nonBrowser).toMatchObject({
+      browserBundlerCommands: [],
+      usesBrowserBundler: false,
+    });
+
+    const mixed = preflightBuildCommand(vfs(), 'tsc && vite build');
+    expect(mixed).toMatchObject({
+      browserBundlerCommands: [['vite', 'build']],
+      usesBrowserBundler: false,
+    });
+
+    const browser = preflightBuildCommand(vfs(), 'vite build');
+    expect(browser).toMatchObject({
+      browserBundlerCommands: [['vite', 'build']],
+      usesBrowserBundler: true,
+    });
+  });
+
   it('uses dist-relative generated HTML asset URLs for session-scoped previews', () => {
     const html = __testables.createHtml(
       vfs({
@@ -499,6 +537,9 @@ describe('browser-bundler', () => {
     expect(__testables.parseBuildCommand('tsc && npx vite build --mode "production"')).toEqual([
       ['tsc'],
       ['npx', 'vite', 'build', '--mode', 'production'],
+    ]);
+    expect(__testables.parseBuildCommand('vite build --define "NAME=\\"x\\""')).toEqual([
+      ['vite', 'build', '--define', 'NAME="x"'],
     ]);
     expect(() => __testables.parseBuildCommand('vite build | tee output')).toThrow(
       'Unsupported shell operator',

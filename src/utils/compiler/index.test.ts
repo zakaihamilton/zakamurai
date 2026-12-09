@@ -46,6 +46,20 @@ vi.mock('./scaffold', () => ({
 
 vi.mock('./browser-bundler', () => ({
   parseBuildCommand: vi.fn((cmd: string) => [cmd.split(' ')]),
+  preflightBuildCommand: vi.fn((_vfs: unknown, command: string) => {
+    const commands = command.split('&&').map((part) => part.trim().split(/\s+/));
+    const browserBundlerCommands = commands.filter(
+      ([tool]) => tool === 'vite' || tool === 'esbuild',
+    );
+    if (browserBundlerCommands.some((parts) => parts.includes('--config'))) {
+      throw new Error('Browser builds do not support --config');
+    }
+    return {
+      commands,
+      browserBundlerCommands,
+      usesBrowserBundler: commands.length > 0 && browserBundlerCommands.length === commands.length,
+    };
+  }),
   bundleBrowserProject: vi.fn().mockResolvedValue(true),
   isBrowserBundleCommand: vi.fn((cmd: string) => cmd === 'vite'),
 }));
@@ -107,6 +121,20 @@ describe('Compiler', () => {
     expect(container.npm.installFromPackageJson).toHaveBeenCalledWith(
       expect.objectContaining({ includeDev: false }),
     );
+  });
+
+  it('rejects unsupported browser build flags before installing dependencies', async () => {
+    const container = getContainer();
+    vi.mocked(container.npm.installFromPackageJson).mockClear();
+    container.vfs.existsSync.mockImplementation((path) => path === '/package.json');
+    container.vfs.readFileSync.mockReturnValue(
+      JSON.stringify({ scripts: { build: 'vite build --config custom.vite.ts' } }),
+    );
+
+    await expect(compiler.compile({ mode: 'opfs' }, [], {})).rejects.toThrow(
+      'Browser builds do not support --config',
+    );
+    expect(container.npm.installFromPackageJson).not.toHaveBeenCalled();
   });
 
   it('keeps dev dependencies for non-browser build tools', async () => {
