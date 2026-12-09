@@ -171,19 +171,19 @@ function tokenizeCss(source: string, pushToken: PushTokenFn): string {
   // Properties
   let escaped = source.replace(
     // biome-ignore lint/suspicious/noControlCharactersInRegex: markers
-    /(\x01\d+\x02|\u0003\d+\u0003|\u0004|\u0005|\u0006[a-j]+\u0006|\u0007)|([a-zA-Z\-]+)(?=\s*(?:\u0007|\u0004)?\s*:)/g,
+    /(\x01\d+\x02|\u0003\d+\u0003|\u0004|\u0005|\u0006[a-j]+\u0006|\u0007)|([a-zA-Z-]+)(?=\s*(?:\u0007|\u0004)?\s*:)/g,
     (_m, p1, p2) => (p1 ? p1 : pushToken(p2, 'hlProp')),
   );
   // Selectors (basic & comma-separated list support)
-  escaped = escaped.replace(/(^|(?<=\}))([^\{\}]+)(?=\s*\{)/g, (selectorList) =>
+  escaped = escaped.replace(/(^|(?<=\}))([^{}]+)(?=\s*\{)/g, (selectorList) =>
     selectorList.replace(
       // biome-ignore lint/suspicious/noControlCharactersInRegex: markers
-      /(\x01\d+\x02|\u0003\d+\u0003|\u0004|\u0005|\u0006[a-j]+\u0006|\u0007)|([.#a-zA-Z0-9_\-\[\]="':*]+)/g,
+      /(\x01\d+\x02|\u0003\d+\u0003|\u0004|\u0005|\u0006[a-j]+\u0006|\u0007)|([.#a-zA-Z0-9_\-[\]="':*]+)/g,
       (_m, p1, p2) => (p1 ? p1 : pushToken(p2, 'hlTag')),
     ),
   );
   // Values (after colon, before semicolon)
-  escaped = escaped.replace(/(?<=:\s*)([^;\}]+)(?=;|\})/g, (m) => {
+  escaped = escaped.replace(/(?<=:\s*)([^;}]+)(?=;|\})/g, (m) => {
     let val = m.replace(
       // biome-ignore lint/suspicious/noControlCharactersInRegex: markers
       /(\x01\d+\x02|\u0003\d+\u0003|\u0004|\u0005|\u0006[a-j]+\u0006|\u0007)|(#[a-fA-F0-9]{3,8})/g,
@@ -196,7 +196,7 @@ function tokenizeCss(source: string, pushToken: PushTokenFn): string {
     );
     val = val.replace(
       // biome-ignore lint/suspicious/noControlCharactersInRegex: markers
-      /(\x01\d+\x02|\u0003\d+\u0003|\u0004|\u0005|\u0006[a-j]+\u0006|\u0007)|([a-zA-Z\-]+)(?=\()/g,
+      /(\x01\d+\x02|\u0003\d+\u0003|\u0004|\u0005|\u0006[a-j]+\u0006|\u0007)|([a-zA-Z-]+)(?=\()/g,
       (_m2, p1, p2) => (p1 ? p1 : pushToken(p2, 'hlFunc')),
     );
     val = val.replace(
@@ -206,13 +206,13 @@ function tokenizeCss(source: string, pushToken: PushTokenFn): string {
     );
     val = val.replace(
       // biome-ignore lint/suspicious/noControlCharactersInRegex: markers
-      /(\x01\d+\x02|\u0003\d+\u0003|\u0004|\u0005|\u0006[a-j]+\u0006|\u0007)|([a-zA-Z0-9\-]+)/g,
+      /(\x01\d+\x02|\u0003\d+\u0003|\u0004|\u0005|\u0006[a-j]+\u0006|\u0007)|([a-zA-Z0-9-]+)/g,
       (_m2, p1, p2) => (p1 ? p1 : pushToken(p2, 'hlVal')),
     );
     return val;
   });
   // Variables (for any variables outside standard values or fallback handling)
-  escaped = escaped.replace(/(var\(--[a-zA-Z0-9\-]+\))/g, (m) => pushToken(m, 'hlFunc'));
+  escaped = escaped.replace(/(var\(--[a-zA-Z0-9-]+\))/g, (m) => pushToken(m, 'hlFunc'));
   return escaped;
 }
 
@@ -240,7 +240,7 @@ function tokenizeJavaScript(source: string, pushToken: PushTokenFn): string {
     (_m, p1, p2) => (p1 ? p1 : pushToken(p2, 'hlFunc')),
   );
   // Attributes
-  escaped = escaped.replace(/\b([a-zA-Z\-]+)(?==)/g, (m) => pushToken(m, 'hlAttr'));
+  escaped = escaped.replace(/\b([a-zA-Z-]+)(?==)/g, (m) => pushToken(m, 'hlAttr'));
   return escaped;
 }
 
@@ -262,7 +262,7 @@ export function tokenizeEscapedSource({
   // 1. Strings, regex literals, and comments matched in a single pass to prevent
   // slashes inside regex from being mis-identified as the // comment start.
   let escaped = initialEscaped.replace(
-    /(\/\*[\s\S]*?\*\/|\/\/.+|(?<=[=({[!&|?:,;+\-*%^~]|=>|\breturn\b|\btypeof\b|\binstanceof\b|\bin\b|\bvoid\b|\bdelete\b|\bnew\b|\bthrow\b|\bcase\b|^)\s*\/(?![/*])(?:[^\/\\\n\[]|\\[^\n]|\\[\n]|\[(?:[^\]\\\n]|\.)*\])*\/[gimsuy]*|"(?:[^"\\\n]|\.)*"|'(?:[^'\n\\\n]|\.)*'|`(?:[^`\\]|\\.)*?`)/gm,
+    /(\/\*[\s\S]*?\*\/|\/\/.+|(?<=[=({[!&|?:,;+\-*%^~]|=>|\breturn\b|\btypeof\b|\binstanceof\b|\bin\b|\bvoid\b|\bdelete\b|\bnew\b|\bthrow\b|\bcase\b|^)\s*\/(?![/*])(?:[^/\\\n[]|\\[^\n]|\\[\n]|\[(?:[^\]\\\n]|\.)*\])*\/[gimsuy]*|"(?:[^"\\\n]|\.)*"|'(?:[^'\n\\\n]|\.)*'|`(?:[^`\\]|\\.)*?`)/gm,
     (m) => {
       if (m.startsWith('//') || m.startsWith('/*')) {
         return pushToken(m, 'hlComment');

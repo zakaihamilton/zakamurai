@@ -1,13 +1,13 @@
+import type React from 'react';
+import { type ChangeEvent, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Dialog from '@/components/ui/Dialog';
 import type { CursorPosition } from '@/types/domain-types';
 import { findNavigationTargets } from '@/utils/navigation';
-import type React from 'react';
-import { type ChangeEvent, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import styles from './CodeEditor.module.css';
 
 import useEditorShortcuts from './EditorShortcuts';
-import NavigationPopup from './NavigationPopup';
 import { shouldDeferEditorAnalysis } from './largeFile';
+import NavigationPopup from './NavigationPopup';
 import type {
   CodeEditorProps,
   EditorShortcutsProps,
@@ -94,7 +94,6 @@ export default function CodeEditor({
     lastReportedIndex.current = -1;
   }, [filePath]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: textareaRef is a stable ref object
   const handleSelectionChange = useCallback(
     (e: ChangeEvent<HTMLTextAreaElement> | React.SyntheticEvent<HTMLTextAreaElement>) => {
       // Editor shortcuts synthesize a minimal change event, which has a target value
@@ -134,7 +133,6 @@ export default function CodeEditor({
     [onCopySelection],
   );
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: textareaRef is a stable ref object
   const handleJumpToLine = useCallback(() => {
     const lineNum = Number.parseInt(jumpToLineValue, 10);
     const textarea = textareaRef.current;
@@ -215,7 +213,6 @@ export default function CodeEditor({
 
   const isCssFile = filePath?.endsWith('.css') ?? false;
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: textareaRef is a stable ref object
   const handlePreClick = useCallback(
     (e: React.MouseEvent<HTMLPreElement>) => {
       if (!isReadOnly && !navigationLinksEnabled) return;
@@ -300,7 +297,6 @@ export default function CodeEditor({
         }`}
       />
 
-      {/* biome-ignore lint/a11y/useKeyWithClickEvents: onClick is sufficient for navigation in this read-only pre element */}
       <pre
         ref={preRef}
         aria-hidden="true"

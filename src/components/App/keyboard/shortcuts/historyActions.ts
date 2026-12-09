@@ -1,5 +1,5 @@
-import { commitDirtyBufferContentsInDraft } from '@/components/App/Views/EditorArea/EditorBuffers';
 import type { ShortcutActionContext } from '@/components/App/types';
+import { commitDirtyBufferContentsInDraft } from '@/components/App/Views/EditorArea/EditorBuffers';
 import type { CursorPosition, HistorySnapshot } from '@/types/domain-types';
 
 const DEFAULT_CURSOR: CursorPosition = { line: 1, col: 1, index: 0 };
@@ -67,7 +67,7 @@ export function redoShortcutAction({ editorState, tabState }: ShortcutActionCont
 
   editorState((draft) => {
     commitDirtyBufferContentsInDraft(draft);
-    if (!draft.history || !draft.history[filePath]) return;
+    if (!draft.history?.[filePath]) return;
     const history = { ...draft.history };
     const hist = { ...history[filePath] };
     if (!hist.future || hist.future.length === 0) return;

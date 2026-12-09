@@ -393,7 +393,7 @@ export default function TopBar() {
           className={styles.menuToggle}
           type="button"
           onClick={handleSidebarToggle}
-          aria-label={isSidebarActive ? 'Collapse Sidebar' : 'Expand Sidebar'}
+          aria-label={`ZAKAMURAI, ${isSidebarActive ? 'Collapse Sidebar' : 'Expand Sidebar'}`}
           data-testid="sidebar-toggle"
         >
           <Icons.ZLogo size={isMobile ? 28 : 32} />

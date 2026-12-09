@@ -319,7 +319,7 @@ export function formatRuntimeError(event: RuntimeErrorEvent): string {
 
   if (filename && lineno) {
     const location = colno ? `${filename}:${lineno}:${colno}` : `${filename}:${lineno}`;
-    if (!message || !message.includes(filename)) {
+    if (!message?.includes(filename)) {
       parts.push(`at ${location}`);
     }
   }

@@ -30,7 +30,7 @@ export function validateGeneratedPlaceholder(path: string, content: string): str
 
   // Stylesheet-shaped payloads are handled by validateFileContentType.
   if (
-    /^(?:@(?:container|font-face|import|keyframes|layer|media|supports)\b|:root\b|[.#*\[]|(?:[a-z][\w-]*)(?:\s*\{|\s*[>+~]\s*|\s+|\s*,\s*[.#:]?)[^{]*\{)/i.test(
+    /^(?:@(?:container|font-face|import|keyframes|layer|media|supports)\b|:root\b|[.#*[]|(?:[a-z][\w-]*)(?:\s*\{|\s*[>+~]\s*|\s+|\s*,\s*[.#:]?)[^{]*\{)/i.test(
       stripped,
     )
   ) {

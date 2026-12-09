@@ -1,73 +1,37 @@
 .contextMenuHeader {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  background: var(--bg-surface);
-  border-radius: 11px 11px 0 0;
-  margin: -6px -6px 6px;
-  border-bottom: 1px solid var(--border);
-  min-width: 0;
+  composes: contextMenuHeader from "../ContextMenuShared.module.css";
 }
 
 .headerTypeIcon {
-  width: 16px;
-  height: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.headerTypeIconAccent {
-  color: var(--accent);
+  composes: headerTypeIcon from "../ContextMenuShared.module.css";
 }
 
 .headerTextContainer {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  flex: 1;
+  composes: headerTextContainer from "../ContextMenuShared.module.css";
 }
 
 .headerTooltip {
-  width: 100%;
-  min-width: 0;
-  overflow: hidden;
+  composes: headerTooltip from "../ContextMenuShared.module.css";
 }
 
 .headerName {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-main);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 1.3;
+  composes: headerName from "../ContextMenuShared.module.css";
 }
 
 .headerPath {
-  font-size: 10px;
-  color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 1.2;
-  margin-top: 1px;
+  composes: headerPath from "../ContextMenuShared.module.css";
 }
 
 .divider {
-  height: 1px;
-  background: var(--border);
-  margin: 4px 8px;
-  opacity: 0.5;
+  composes: divider from "../ContextMenuShared.module.css";
+}
+
+.deleteOption {
+  composes: deleteOption from "../ContextMenuShared.module.css";
 }
 
 .contextMenuOption {
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-  font-weight: 500 !important;
+  composes: contextMenuOption from "../ContextMenuShared.module.css";
   background: none;
   border: none;
   color: var(--text-main);
@@ -81,21 +45,14 @@
   width: 100%;
 }
 
+.contextMenuOption svg {
+  flex-shrink: 0;
+}
+
 .contextMenuOption:hover {
   background: var(--bg-surface);
 }
 
-.contextMenuOption svg {
-  width: 16px;
-  height: 16px;
-  opacity: 0.7;
-  flex-shrink: 0;
-}
-
-.deleteOption {
-  color: var(--danger) !important;
-}
-
-.deleteOption:hover {
-  background: var(--danger-light) !important;
+.headerTypeIconAccent {
+  color: var(--accent);
 }

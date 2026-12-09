@@ -1,3 +1,4 @@
+import { useCallback, useMemo } from 'react';
 import type { CursorPosition } from '@/types/domain-types';
 import {
   findClassInCss,
@@ -6,7 +7,6 @@ import {
   getStyleAtCursor,
 } from '@/utils/navigation';
 import type { SourceLocation } from '@/utils/navigation/types';
-import { useCallback, useMemo } from 'react';
 import {
   createEffectiveFileContentsLookup,
   createEffectiveFileContentsSnapshot,
@@ -96,6 +96,47 @@ export default function useAssociationNavigator({
     [associationContents, filePath],
   );
 
+  const activateTarget = useCallback(
+    (targetPath: string, targetLoc: SourceLocation, targetContent: string) => {
+      const fileName = targetPath.substring(targetPath.lastIndexOf('/') + 1);
+      const fileObj = {
+        name: fileName,
+        path: targetPath.split('/'),
+        content: targetContent,
+      };
+      const newTab = {
+        id: targetPath,
+        type: 'file' as const,
+        label: fileName,
+        file: fileObj,
+      };
+
+      tabState?.((draft) => {
+        const existingTab = draft.openTabs.find((tab) => tab.id === targetPath);
+        if (!existingTab) {
+          draft.openTabs = [...draft.openTabs, newTab];
+        }
+        draft.activeTabId = targetPath;
+      });
+
+      state((draft) => {
+        draft.cursorPos = { ...(draft.cursorPos || {}), [targetPath]: targetLoc };
+        draft.shouldScrollTo = {
+          filePath: targetPath,
+          line: targetLoc.line,
+          timestamp: Date.now(),
+        };
+        recordJump(draft, filePath, cursorPos, targetPath, targetLoc);
+      });
+
+      shouldScrollRef.current = {
+        filePath: targetPath,
+        line: targetLoc.line,
+      };
+    },
+    [state, tabState, shouldScrollRef, filePath, cursorPos],
+  );
+
   const handleNavigateToAssociated = useCallback(() => {
     const code = localContentRef.current || '';
     const currentContents = createEffectiveFileContentsSnapshot(state);
@@ -135,86 +176,17 @@ export default function useAssociationNavigator({
     if (!targetLoc) {
       targetLoc = { line: 1, col: 1, index: 0 };
     }
-
-    const fileName = targetPath.substring(targetPath.lastIndexOf('/') + 1);
-    const fileObj = {
-      name: fileName,
-      path: targetPath.split('/'),
-      content: targetContent,
-    };
-    const newTab = {
-      id: targetPath,
-      type: 'file' as const,
-      label: fileName,
-      file: fileObj,
-    };
-
-    tabState?.((draft) => {
-      const existingTab = draft.openTabs.find((t) => t.id === targetPath);
-      if (!existingTab) {
-        draft.openTabs = [...draft.openTabs, newTab];
-      }
-      draft.activeTabId = targetPath;
-    });
-
-    state((draft) => {
-      draft.cursorPos = { ...(draft.cursorPos || {}), [targetPath]: targetLoc };
-      draft.shouldScrollTo = {
-        filePath: targetPath,
-        line: targetLoc.line,
-        timestamp: Date.now(),
-      };
-      recordJump(draft, filePath, cursorPos, targetPath, targetLoc);
-    });
-
-    shouldScrollRef.current = {
-      filePath: targetPath,
-      line: targetLoc.line,
-    };
-  }, [filePath, cursorPos, state, tabState, localContentRef, shouldScrollRef]);
+    activateTarget(targetPath, targetLoc, targetContent);
+  }, [filePath, cursorPos, state, localContentRef, activateTarget]);
 
   const handleJumpToTarget = useCallback(
     (targetPath: string, targetLoc: SourceLocation) => {
       if (!targetPath || !targetLoc) return;
 
       const targetContent = createEffectiveFileContentsSnapshot(state)[targetPath] ?? '';
-      const fileName = targetPath.substring(targetPath.lastIndexOf('/') + 1);
-      const fileObj = {
-        name: fileName,
-        path: targetPath.split('/'),
-        content: targetContent,
-      };
-      const newTab = {
-        id: targetPath,
-        type: 'file' as const,
-        label: fileName,
-        file: fileObj,
-      };
-
-      tabState?.((draft) => {
-        const existingTab = draft.openTabs.find((t) => t.id === targetPath);
-        if (!existingTab) {
-          draft.openTabs = [...draft.openTabs, newTab];
-        }
-        draft.activeTabId = targetPath;
-      });
-
-      state((draft) => {
-        draft.cursorPos = { ...(draft.cursorPos || {}), [targetPath]: targetLoc };
-        draft.shouldScrollTo = {
-          filePath: targetPath,
-          line: targetLoc.line,
-          timestamp: Date.now(),
-        };
-        recordJump(draft, filePath, cursorPos, targetPath, targetLoc);
-      });
-
-      shouldScrollRef.current = {
-        filePath: targetPath,
-        line: targetLoc.line,
-      };
+      activateTarget(targetPath, targetLoc, targetContent);
     },
-    [state, tabState, shouldScrollRef, filePath, cursorPos],
+    [state, activateTarget],
   );
 
   return {

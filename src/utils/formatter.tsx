@@ -146,7 +146,7 @@ function indentCode(code: string): string {
     ) {
       let tempTrimmed = trimmed;
       while (tempTrimmed.length > 0) {
-        if (/^[\}\]\)]/.test(tempTrimmed)) {
+        if (/^[}\])]/.test(tempTrimmed)) {
           decreaseThisLine++;
           tempTrimmed = tempTrimmed.substring(1);
         } else if (tempTrimmed.startsWith('</') || tempTrimmed.startsWith('/>')) {

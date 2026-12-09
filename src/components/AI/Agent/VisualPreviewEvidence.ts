@@ -72,7 +72,7 @@ export function summarizeVisualPreviewEvidence(
   const interactivePrefix = /^(button|a|input|select|textarea|role):\s*/i;
   const headings = elements.filter((element) => headingPrefix.test(element));
   const namedInteractiveElements = elements.filter(
-    (element) => interactivePrefix.test(element) && !/\:\s*$/.test(element),
+    (element) => interactivePrefix.test(element) && !/:\s*$/.test(element),
   );
   const landmarks = [
     ...elements

@@ -238,7 +238,7 @@ const declaredSourceBindings = (
   for (const match of source.matchAll(/\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*(?:=|,|;)/g)) {
     addBinding(bindings, match[1], graph.scopeAt[match.index]);
   }
-  for (const match of source.matchAll(/\b(?:const|let|var)\s*[\[{]([\s\S]*?)[\]}]\s*=/g)) {
+  for (const match of source.matchAll(/\b(?:const|let|var)\s*[[{]([\s\S]*?)[\]}]\s*=/g)) {
     const scope = graph.scopeAt[match.index];
     for (const name of match[1].match(/[A-Za-z_$][\w$]*/g) || []) {
       addBinding(bindings, name, scope);

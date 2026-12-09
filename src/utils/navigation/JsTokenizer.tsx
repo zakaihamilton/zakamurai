@@ -281,7 +281,7 @@ export function tokenizeJs(code: string): JsToken[] {
     if (/[0-9]/.test(char) || (char === '.' && /[0-9]/.test(code[i + 1] || ''))) {
       const start = i;
       i++;
-      while (i < len && /[0-9a-fA-F\.xX]/.test(code[i])) {
+      while (i < len && /[0-9a-fA-F.xX]/.test(code[i])) {
         i++;
       }
       tokens.push({ type: 'number', value: code.substring(start, i), start, end: i });

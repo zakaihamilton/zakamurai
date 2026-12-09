@@ -190,7 +190,7 @@ const parseFencedWrite = (text: string, metadata?: AgentAction): AgentAction | n
   const looksLikeScript = (content: string) =>
     /^(?:import|export|const|let|var|function|class|\/[/*]|<\w)/m.test(content.trim());
   const looksLikeCss = (content: string) =>
-    /^(?:@|\:root|[.#*\[]|[a-z][\w-]*\s*\{)/m.test(content.trim());
+    /^(?:@|:root|[.#*[]|[a-z][\w-]*\s*\{)/m.test(content.trim());
   const matchingSources = sourceBlocks.filter((block) =>
     acceptedLanguages.includes(block.language),
   );

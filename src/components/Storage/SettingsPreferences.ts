@@ -82,7 +82,7 @@ export function createSettingsPreferences(storage: StorageAccessor) {
     },
 
     addPromptHistory(prompt: string) {
-      if (!prompt || !prompt.trim()) return;
+      if (!prompt?.trim()) return;
       const history = this.getPromptHistory();
       // Add to beginning, remove duplicates of the same prompt, limit to 50
       const newHistory = [

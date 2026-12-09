@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { TabState } from '@/components/App/Panes/TabBar';
 import { EditorState } from '@/components/App/Views/EditorArea';
 import { readEffectiveFileContent } from '@/components/App/Views/EditorArea/EditorBuffers';
@@ -5,7 +6,6 @@ import { Icons } from '@/components/ui/Icons';
 import Tooltip from '@/components/ui/Tooltip';
 import type { NavigationHistory } from '@/types/domain-types';
 import { formatShortcut } from '@/utils/os';
-import { useEffect, useRef, useState } from 'react';
 import { requireStore } from '../../../types';
 import HistoryDropdown from '../HistoryDropdown';
 import styles from './NavigationControls.module.css';
@@ -49,7 +49,7 @@ export default function NavigationControls() {
 
   const navigateToHistoryItem = (nextIndex: number) => {
     if (!tabState || !editorState) return;
-    if (!history || !history.stack) return;
+    if (!history?.stack) return;
     const item = history.stack[nextIndex];
     if (!item) return;
 

@@ -205,7 +205,7 @@ export function validateFileContentType(path: string, content: string): string |
     return null;
   }
   const startsWithCssRule =
-    /^(?:@(?:container|font-face|import|keyframes|layer|media|supports)\b|:root\b|[.#*\[]|(?:[a-z][\w-]*)(?:\s*\{|\s*[>+~]\s*|\s+|\s*,\s*[.#:]?)[^{]*\{)/i.test(
+    /^(?:@(?:container|font-face|import|keyframes|layer|media|supports)\b|:root\b|[.#*[]|(?:[a-z][\w-]*)(?:\s*\{|\s*[>+~]\s*|\s+|\s*,\s*[.#:]?)[^{]*\{)/i.test(
       source,
     );
 

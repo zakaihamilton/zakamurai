@@ -6,10 +6,10 @@ import type { FileContents, NavigationTarget, SourceLocation, StyleAtCursor } fr
 function extractWordAt(code: string, index: number): { word: string; start: number; end: number } {
   let start = index;
   let end = index;
-  while (start > 0 && /[a-zA-Z0-9_\-]/.test(code[start - 1])) {
+  while (start > 0 && /[a-zA-Z0-9_-]/.test(code[start - 1])) {
     start--;
   }
-  while (end < code.length && /[a-zA-Z0-9_\-]/.test(code[end])) {
+  while (end < code.length && /[a-zA-Z0-9_-]/.test(code[end])) {
     end++;
   }
   return { word: code.slice(start, end), start, end };
@@ -41,7 +41,7 @@ export function getStyleAtCursor(
     if (
       code[wordIndex] === '.' &&
       wordIndex < code.length - 1 &&
-      /[a-zA-Z0-9_\-]/.test(code[wordIndex + 1])
+      /[a-zA-Z0-9_-]/.test(code[wordIndex + 1])
     ) {
       wordIndex++;
     }
@@ -53,14 +53,14 @@ export function getStyleAtCursor(
       return { className: word, identifier: null };
     }
 
-    if (/^[a-zA-Z0-9_\-]+$/.test(word) && new RegExp(`\\.${word}\\b`).test(code)) {
+    if (/^[a-zA-Z0-9_-]+$/.test(word) && new RegExp(`\\.${word}\\b`).test(code)) {
       return { className: word, identifier: null };
     }
     return null;
   }
 
   const { word, start, end } = extractWordAt(code, index);
-  if (!word || !/^[a-zA-Z0-9_\-]+$/.test(word)) return null;
+  if (!word || !/^[a-zA-Z0-9_-]+$/.test(word)) return null;
 
   // Case 1: Dot notation - Cursor is on the className (e.g., word = "title" in "styles.title")
   if (start > 0 && code[start - 1] === '.') {
@@ -78,7 +78,7 @@ export function getStyleAtCursor(
   // Case 3: Cursor is on the identifier in dot notation (e.g., word = "styles" in "styles.title")
   if (end < code.length && code[end] === '.') {
     let classEnd = end + 1;
-    while (classEnd < code.length && /[a-zA-Z0-9_\-]/.test(code[classEnd])) {
+    while (classEnd < code.length && /[a-zA-Z0-9_-]/.test(code[classEnd])) {
       classEnd++;
     }
     const className = code.slice(end + 1, classEnd);
@@ -89,7 +89,7 @@ export function getStyleAtCursor(
   const afterStr = code.slice(end, Math.min(code.length, end + 2));
   if (afterStr === "['" || afterStr === '["') {
     let classEnd = end + 2;
-    while (classEnd < code.length && /[a-zA-Z0-9_\-]/.test(code[classEnd])) {
+    while (classEnd < code.length && /[a-zA-Z0-9_-]/.test(code[classEnd])) {
       classEnd++;
     }
     const className = code.slice(end + 2, classEnd);
@@ -142,7 +142,7 @@ function collectCssTargets(
   const targets: NavigationTarget[] = [];
 
   // Selector definitions (e.g. .title)
-  const selectorRegex = /\.([a-zA-Z0-9_\-]+)\b/g;
+  const selectorRegex = /\.([a-zA-Z0-9_-]+)\b/g;
   let match: RegExpExecArray | null = null;
   // biome-ignore lint/suspicious/noAssignInExpressions: standard regex execution loop
   while ((match = selectorRegex.exec(code)) !== null) {
@@ -167,7 +167,7 @@ function collectCssTargets(
 
   // CSS Keyframe definitions & usages
   const definedKeyframes = new Map<string, SourceLocation>();
-  const keyframeDefRegex = /@keyframes\s+([a-zA-Z0-9_\-]+)\b/g;
+  const keyframeDefRegex = /@keyframes\s+([a-zA-Z0-9_-]+)\b/g;
   let defMatch: RegExpExecArray | null = null;
   // biome-ignore lint/suspicious/noAssignInExpressions: standard regex matching loop
   while ((defMatch = keyframeDefRegex.exec(code)) !== null) {
@@ -275,7 +275,7 @@ function collectJsStyleTargets(
     if (cssContent === undefined) continue;
 
     if (!imp.identifier) {
-      const selectorRegex = /\.([a-zA-Z0-9_\-]+)\b/g;
+      const selectorRegex = /\.([a-zA-Z0-9_-]+)\b/g;
       let selMatch: RegExpExecArray | null = null;
       const classesInCss = new Set<string>();
       // biome-ignore lint/suspicious/noAssignInExpressions: standard regex loop
