@@ -1,5 +1,7 @@
 const LOCAL_IDE_ORIGIN = 'http://localhost:3000';
 const PREVIEW_HOST_PREFIX = 'preview.';
+const STAGING_IDE_SUFFIX = '.staging.zakamurai.com';
+const STAGING_PREVIEW_SUFFIX = '.preview.staging.zakamurai.com';
 export const PREVIEW_SURFACE_PARAM = 'zakamurai-surface';
 export const PREVIEW_SURFACE_VALUE = 'preview';
 export const PREVIEW_SERVICE_WORKER_SCOPE = '/__preview/';
@@ -120,6 +122,11 @@ export function derivePreviewHostFromIde(ideOrigin: string): string {
     url.port = url.port === '3000' ? '3001' : url.port || '3001';
     return url.origin;
   }
+  const stagingBranch = getStagingBranchLabel(url.hostname, STAGING_IDE_SUFFIX);
+  if (stagingBranch) {
+    url.hostname = `${stagingBranch}${STAGING_PREVIEW_SUFFIX}`;
+    return url.origin;
+  }
   if (url.hostname.startsWith(PREVIEW_HOST_PREFIX)) return url.origin;
   const ideHostname = url.hostname.startsWith('www.') ? url.hostname.slice(4) : url.hostname;
   url.hostname = `${PREVIEW_HOST_PREFIX}${ideHostname}`;
@@ -132,6 +139,11 @@ export function deriveIdeHostFromPreview(previewOrigin: string): string {
     url.port = url.port === '3001' ? '3000' : url.port || '3000';
     return url.origin;
   }
+  const stagingBranch = getStagingBranchLabel(url.hostname, STAGING_PREVIEW_SUFFIX);
+  if (stagingBranch) {
+    url.hostname = `${stagingBranch}${STAGING_IDE_SUFFIX}`;
+    return url.origin;
+  }
   if (url.hostname.startsWith(PREVIEW_HOST_PREFIX)) {
     url.hostname = url.hostname.slice(PREVIEW_HOST_PREFIX.length);
     return url.origin;
@@ -139,9 +151,26 @@ export function deriveIdeHostFromPreview(previewOrigin: string): string {
   return previewOrigin;
 }
 
+function getStagingBranchLabel(hostname: string, suffix: string): string | null {
+  const normalizedHostname = hostname.toLowerCase();
+  if (!normalizedHostname.endsWith(suffix)) return null;
+  const label = normalizedHostname.slice(0, -suffix.length);
+  if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label)) return null;
+  return label;
+}
+
+export function isStagingBranchPreviewHost(hostname: string): boolean {
+  return getStagingBranchLabel(hostname, STAGING_PREVIEW_SUFFIX) !== null;
+}
+
 function getSubdomainBranchOrigins(windowOrigin: string): PreviewOrigins | null {
   const hostname = new URL(windowOrigin).hostname;
   if (isVercelAppHost(hostname)) return null;
+  if (isStagingBranchPreviewHost(hostname)) {
+    const previewOrigin = windowOrigin;
+    const ideOrigin = deriveIdeHostFromPreview(windowOrigin);
+    return { ideOrigin, previewOrigin, isIsolated: ideOrigin !== previewOrigin };
+  }
   if (hostname.startsWith(PREVIEW_HOST_PREFIX)) {
     const previewOrigin = windowOrigin;
     const ideOrigin = deriveIdeHostFromPreview(windowOrigin);
