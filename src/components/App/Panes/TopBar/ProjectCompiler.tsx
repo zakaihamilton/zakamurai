@@ -1,17 +1,21 @@
+import { useCallback, useEffect, useRef } from 'react';
 import { AppState } from '@/components/App/AppState';
 import { SidebarState } from '@/components/App/Panes/Sidebar';
 import { TabState } from '@/components/App/Panes/TabBar';
-import { PreviewState } from '@/components/App/PreviewState';
+import {
+  NEXT_SERVER_PREVIEW_ADDRESS,
+  NEXT_SERVER_PREVIEW_HTML,
+  PreviewState,
+} from '@/components/App/PreviewState';
 import { EditorState } from '@/components/App/Views/EditorArea';
 import { createEffectivePreviewFileContentsSnapshot } from '@/components/App/Views/EditorArea/EditorBuffers';
 import { LogState } from '@/components/App/Views/LogArea';
 import { reportDiagnostic } from '@/components/Diagnostics';
 import { markPerformance, measurePerformance } from '@/components/Performance';
 import { useFileSystem } from '@/components/Storage';
-import { ProblemsState } from '@/components/Workspace';
 import { useNotification } from '@/components/ui/Notification';
+import { ProblemsState } from '@/components/Workspace';
 import { normalizeCompilerDiagnostic } from '@/utils/compiler/diagnostics';
-import { useCallback, useEffect, useRef } from 'react';
 import { requireStore, toCompilerFs } from '../../types';
 
 /** Lazy-load compiler (almostnode / browser-bundler) only on build / clear. */
@@ -213,7 +217,29 @@ export default function useProjectCompiler() {
 
         try {
           const container = compiler.container;
-          if (container?.vfs?.existsSync('/dist/index.html')) {
+          if (container?.devServerKind === 'next' && container.serverBridge) {
+            previewState((draft) => {
+              draft.htmlContent = NEXT_SERVER_PREVIEW_HTML;
+              draft.previewAddress = NEXT_SERVER_PREVIEW_ADDRESS;
+              draft.restoreError = null;
+              draft.compileError = null;
+              draft.serverError = null;
+              draft.isCompilerReady = true;
+            });
+            tabState((draft) => {
+              const exists = draft.openTabs.some((t) => t.id === 'preview');
+              if (!exists) {
+                draft.openTabs = [
+                  ...draft.openTabs,
+                  { id: 'preview', type: 'preview', label: 'Preview' },
+                ];
+              }
+              if (!isSilent) draft.activeTabId = 'preview';
+            });
+            onLog(`Next.js server preview ready at /.${!isSilent ? ' Opened preview tab.' : ''}`);
+            markPerformance('build-ready');
+            measurePerformance('build-to-preview', 'build-start', 'build-ready');
+          } else if (container?.vfs?.existsSync('/dist/index.html')) {
             const html = container.vfs.readFileSync('/dist/index.html', 'utf8');
             if (html) {
               container.vfs.writeFileSync('/index.html', html);

@@ -10,12 +10,12 @@ export default function WelcomeHero() {
       <p className={styles.eyebrow}>Zero setup. Full workspace.</p>
       <h1 className={styles.title}>Go from idea to running app—right in your browser.</h1>
       <p className={styles.subtitle}>
-        Edit code, collaborate with private local AI when you choose to set it up, then build React
-        and Vite web apps in your browser.
+        Edit code, collaborate with private local AI when you choose to set it up, then build web
+        apps and compatible Node.js server projects in your browser.
       </p>
       <p className={styles.supportedTypes}>
-        Designed for React and Vite web apps that run in a browser. Apps requiring a Node server or
-        native runtime are not supported yet.
+        Next.js pages and API routes run through almostnode in the browser preview. Node.js APIs and
+        server features vary; this is not a production server.
       </p>
 
       <p className={styles.intro}>

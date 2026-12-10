@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { NEXT_SERVER_PREVIEW_ADDRESS } from '../../PreviewState';
 import type { UsePreviewSessionLifecycleParams } from './preview-types';
 import { clearPreviewEvidence } from './previewEvidenceBridge';
 import { buildPreviewUrl, createPreviewSession, getPreviewOrigins } from './previewOrigins';
@@ -24,7 +25,12 @@ export default function usePreviewSessionLifecycle({
     previewSessionRef.current = previewSessionId;
   }
 
-  const previewUrl = buildPreviewUrl(origins, previewSessionRef.current);
+  const sessionId = previewSessionRef.current;
+  const nextServerTarget =
+    previewAddress === NEXT_SERVER_PREVIEW_ADDRESS
+      ? `/__preview/${encodeURIComponent(sessionId)}/`
+      : undefined;
+  const previewUrl = buildPreviewUrl(origins, sessionId, nextServerTarget);
   const previewIframeUrl =
     previewUrl && refreshKey
       ? `${previewUrl}${previewUrl.includes('?') ? '&' : '?'}r=${refreshKey}`
@@ -59,8 +65,9 @@ export default function usePreviewSessionLifecycle({
 
   useEffect(() => {
     if (!previewAddress) return;
+    const displayAddress = previewAddress === NEXT_SERVER_PREVIEW_ADDRESS ? '/' : previewAddress;
     previewAreaUiState((draft) => {
-      if (draft.address !== previewAddress) draft.address = previewAddress;
+      if (draft.address !== displayAddress) draft.address = displayAddress;
     });
   }, [previewAddress, previewAreaUiState]);
 

@@ -102,10 +102,14 @@ function getVercelDeploymentOrigins(windowOrigin: string): PreviewOrigins | null
 export function buildPreviewUrl(
   origins: PreviewOrigins | null | undefined,
   sessionId: string | null,
+  target?: string,
 ): string | null {
   if (!origins?.previewOrigin || !sessionId) return null;
   const url = new URL(origins.useSurfaceQuery ? PREVIEW_HOST_PATH : '/', origins.previewOrigin);
   url.searchParams.set('session', sessionId);
+  if (target?.startsWith(`/__preview/${encodeURIComponent(sessionId)}/`)) {
+    url.searchParams.set('target', target);
+  }
   if (origins.useSurfaceQuery) {
     url.searchParams.set(PREVIEW_SURFACE_PARAM, PREVIEW_SURFACE_VALUE);
   }

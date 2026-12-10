@@ -223,6 +223,14 @@ describe('preview host derivation helpers', () => {
     expect(buildPreviewUrl(previewOrigins({ previewOrigin: 'https://p.example' }), 'abc')).toBe(
       'https://p.example/?session=abc',
     );
+    const nextPreviewUrl = buildPreviewUrl(
+      previewOrigins({ previewOrigin: 'https://p.example' }),
+      'abc',
+      '/__preview/abc/',
+    );
+    expect(nextPreviewUrl && new URL(nextPreviewUrl).searchParams.get('target')).toBe(
+      '/__preview/abc/',
+    );
     expect(getPreviewConfigurationError(null)).toContain('not configured');
     expect(
       getPreviewConfigurationError({

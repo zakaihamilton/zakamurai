@@ -1,11 +1,11 @@
 'use client';
 
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createState } from 'triactor';
 import { PromptUiState } from '@/components/App/Panes/Prompt/PromptState';
 import { SidebarState } from '@/components/App/Panes/Sidebar';
 import type { PreviewAreaUiStateShape } from '@/types/domain-types';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { createState } from 'triactor';
-import { PreviewState } from '../../PreviewState';
+import { NEXT_SERVER_PREVIEW_ADDRESS, PreviewState } from '../../PreviewState';
 import { requireStore } from '../../types';
 import { PreviewErrorState, PreviewUnavailableState } from './PreviewEmptyState';
 import PreviewSurface from './PreviewSurface';
@@ -45,6 +45,7 @@ export default function PreviewArea() {
     previewAddress = '/preview/dist/index.html',
     previewSessionId = null,
   } = previewState;
+  const isNextServerPreview = previewAddress === NEXT_SERVER_PREVIEW_ADDRESS;
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const isLoadingRef = useRef(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -292,7 +293,7 @@ export default function PreviewArea() {
       draft.scale = 1;
     });
 
-  if (!htmlContent) {
+  if (!htmlContent && !isNextServerPreview) {
     if (displayError) {
       return (
         <PreviewErrorState

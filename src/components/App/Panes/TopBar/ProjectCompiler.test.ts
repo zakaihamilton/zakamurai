@@ -1,7 +1,13 @@
+import { act, renderHook } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppState } from '@/components/App/AppState';
 import { SidebarState } from '@/components/App/Panes/Sidebar';
 import { TabState } from '@/components/App/Panes/TabBar';
-import { PreviewState } from '@/components/App/PreviewState';
+import {
+  NEXT_SERVER_PREVIEW_ADDRESS,
+  NEXT_SERVER_PREVIEW_HTML,
+  PreviewState,
+} from '@/components/App/PreviewState';
 import { EditorState } from '@/components/App/Views/EditorArea';
 import { LogState } from '@/components/App/Views/LogArea';
 import { useFileSystem } from '@/components/Storage';
@@ -16,14 +22,14 @@ import {
   makeSidebarState,
   makeTabState,
 } from '@/test-utils/stateMocks';
-import { act, renderHook } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import useProjectCompiler from './ProjectCompiler';
 
 const addNotification = vi.fn();
 const compilerReset = vi.fn();
 const compilerCompile = vi.fn();
 let compilerContainer: {
+  devServerKind?: 'next' | 'vite';
+  serverBridge?: Record<string, unknown>;
   vfs: {
     existsSync: (path: string) => boolean;
     readFileSync: (path: string, encoding: string) => string;
@@ -73,6 +79,9 @@ vi.mock('@/components/App/Views/LogArea', () => ({
 }));
 
 vi.mock('@/components/App/PreviewState', () => ({
+  NEXT_SERVER_PREVIEW_ADDRESS: '/preview/__next_server__',
+  NEXT_SERVER_PREVIEW_HTML:
+    '<!doctype html><html><head><title>Next.js server preview</title></head><body></body></html>',
   PreviewState: {
     usePassiveState: vi.fn(),
   },
@@ -242,6 +251,28 @@ describe('useProjectCompiler', () => {
     });
 
     expect(mockPreviewState.htmlContent).toBe(html);
+  });
+
+  it('opens the isolated preview against the running Next.js server', async () => {
+    compilerContainer = {
+      devServerKind: 'next',
+      serverBridge: {},
+      vfs: {
+        existsSync: vi.fn(() => false),
+        readFileSync: vi.fn(() => ''),
+        writeFileSync: vi.fn(),
+      },
+    };
+    const { result, mockPreviewState, mockTabState } = renderCompilerHook();
+
+    await act(async () => {
+      await result.current.handleCompile();
+    });
+
+    expect(mockPreviewState.htmlContent).toBe(NEXT_SERVER_PREVIEW_HTML);
+    expect(mockPreviewState.previewAddress).toBe(NEXT_SERVER_PREVIEW_ADDRESS);
+    expect(mockPreviewState.isCompilerReady).toBe(true);
+    expect(mockTabState.activeTabId).toBe('preview');
   });
 
   it('notifies and logs on clear filesystem failure without throwing', async () => {
