@@ -70,18 +70,28 @@ export function analyzeRuntimeCompatibility(
               const browserBuild =
                 parts.length > 0 &&
                 parts.every(([cmd, ...args]) => isBrowserBundleCommand(cmd, args));
+              const hasNext = [packageJson.dependencies, packageJson.devDependencies].some(
+                (group) => group && typeof group === 'object' && 'next' in group,
+              );
+              const nextServerBuild =
+                hasNext && /(?:^|\s)next\s+build(?:\s|$)/.test(command as string);
               return {
                 name,
                 command: command as string,
-                supported: browserBuild || name !== 'build',
+                supported: browserBuild || nextServerBuild || name !== 'build',
                 ...(browserBuild
                   ? {}
-                  : {
-                      reason:
-                        name === 'build'
-                          ? 'Build script is not a supported browser bundler command.'
-                          : 'Script is parsed but may depend on unavailable runtime APIs.',
-                    }),
+                  : name === 'build' && nextServerBuild
+                    ? {
+                        reason:
+                          'Runs through almostnode’s Next.js-compatible browser server; native Node.js APIs and some Next.js features remain unavailable.',
+                      }
+                    : {
+                        reason:
+                          name === 'build'
+                            ? 'Build script is not a supported browser bundler command.'
+                            : 'Script is parsed but may depend on unavailable runtime APIs.',
+                      }),
               };
             } catch (parseError) {
               return {
@@ -161,7 +171,9 @@ export function analyzeProjectHealth(files: Record<string, string> = {}): Projec
       severity: 'warning',
       code: 'unsupported-build-script',
       path: 'package.json',
-      message: 'The build script is not fully supported by the browser runtime.',
+      message:
+        compatibility.scripts.find((script) => script.name === 'build' && !script.supported)
+          ?.reason || 'The build script is not fully supported by the browser runtime.',
     });
   }
   for (const dependency of compatibility.unsupportedDependencies) {
