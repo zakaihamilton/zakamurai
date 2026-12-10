@@ -50,8 +50,8 @@ const nextConfig = {
   async headers() {
     const isProduction = process.env.NODE_ENV === 'production';
     const frameAncestors = isProduction
-      ? "frame-ancestors https://www.zakamurai.com https://zakamurai.com; object-src 'none'; base-uri 'self'"
-      : "frame-ancestors https://www.zakamurai.com https://zakamurai.com http://localhost:3000; object-src 'none'; base-uri 'self'";
+      ? "frame-ancestors https://www.zakamurai.com https://zakamurai.com https://*.staging.zakamurai.com; object-src 'none'; base-uri 'self'"
+      : "frame-ancestors https://www.zakamurai.com https://zakamurai.com https://*.staging.zakamurai.com http://localhost:3000; object-src 'none'; base-uri 'self'";
     return [
       {
         source: '/(.*)',
