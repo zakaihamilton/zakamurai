@@ -3,7 +3,14 @@ import { isBrowserBundleCommand, parseBuildCommand } from '@/utils/compiler/brow
 export type RuntimeCompatibilityReport = {
   supported: boolean;
   browserBuild: boolean;
-  scripts: Array<{ name: string; command: string; supported: boolean; reason?: string }>;
+  nextServerlessFunctions: boolean;
+  scripts: Array<{
+    name: string;
+    command: string;
+    supported: boolean;
+    browserBuild?: boolean;
+    reason?: string;
+  }>;
   unsupportedDependencies: string[];
   notes: string[];
 };
@@ -52,6 +59,7 @@ export function analyzeRuntimeCompatibility(
     return {
       supported: !error,
       browserBuild: false,
+      nextServerlessFunctions: false,
       scripts: [],
       unsupportedDependencies: [],
       notes: error
@@ -59,6 +67,10 @@ export function analyzeRuntimeCompatibility(
         : ['No package.json found; plain browser files can still be previewed.'],
     };
   }
+
+  const nextServerlessFunctions = [packageJson.dependencies, packageJson.devDependencies].some(
+    (group) => group && typeof group === 'object' && 'next' in group,
+  );
 
   const scripts =
     packageJson.scripts && typeof packageJson.scripts === 'object'
@@ -70,15 +82,13 @@ export function analyzeRuntimeCompatibility(
               const browserBuild =
                 parts.length > 0 &&
                 parts.every(([cmd, ...args]) => isBrowserBundleCommand(cmd, args));
-              const hasNext = [packageJson.dependencies, packageJson.devDependencies].some(
-                (group) => group && typeof group === 'object' && 'next' in group,
-              );
               const nextServerBuild =
-                hasNext && /(?:^|\s)next\s+build(?:\s|$)/.test(command as string);
+                nextServerlessFunctions && /(?:^|\s)next\s+build(?:\s|$)/.test(command as string);
               return {
                 name,
                 command: command as string,
                 supported: browserBuild || nextServerBuild || name !== 'build',
+                browserBuild,
                 ...(browserBuild
                   ? {}
                   : name === 'build' && nextServerBuild
@@ -98,6 +108,7 @@ export function analyzeRuntimeCompatibility(
                 name,
                 command: command as string,
                 supported: false,
+                browserBuild: false,
                 reason: parseError instanceof Error ? parseError.message : String(parseError),
               };
             }
@@ -111,9 +122,14 @@ export function analyzeRuntimeCompatibility(
       (name) => PACKAGE_NAME.test(name) && NATIVE_DEPENDENCY_HINT.test(name),
     );
   });
-  const browserBuild = scripts.some((script) => script.name === 'build' && script.supported);
+  const browserBuild = scripts.some((script) => script.name === 'build' && script.browserBuild);
   const notes = [
     ...(browserBuild ? ['Build script is compatible with the browser bundler.'] : []),
+    ...(nextServerlessFunctions
+      ? [
+          'almostnode can run compatible Next.js Pages API routes and App Router route handlers in the browser preview; this does not provide private server secrets or full Node.js compatibility.',
+        ]
+      : []),
     ...(unsupportedDependencies.length
       ? ['Some dependencies look like native or Node-only packages.']
       : []),
@@ -122,6 +138,7 @@ export function analyzeRuntimeCompatibility(
   return {
     supported: !error && !scripts.some((script) => script.name === 'build' && !script.supported),
     browserBuild,
+    nextServerlessFunctions,
     scripts,
     unsupportedDependencies: [...new Set(unsupportedDependencies)],
     notes,
@@ -166,6 +183,14 @@ export function analyzeProjectHealth(files: Record<string, string> = {}): Projec
     });
   }
   const compatibility = analyzeRuntimeCompatibility(files);
+  if (compatibility.nextServerlessFunctions) {
+    items.push({
+      severity: 'info',
+      code: 'next-serverless-functions',
+      message:
+        'almostnode can run compatible Next.js API Routes and Route Handlers in the browser preview. This is not a secure production server: private secrets and some Node.js APIs are unavailable.',
+    });
+  }
   if (compatibility.scripts.some((script) => script.name === 'build' && !script.supported)) {
     items.push({
       severity: 'warning',

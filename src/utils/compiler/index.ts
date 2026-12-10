@@ -181,7 +181,7 @@ export class Compiler {
 
             if (isNextBuild(packageJson, cmdString) && container.devServerKind === 'next') {
               this.onLog(
-                'Using almostnode’s browser Next.js server; skipped the native Next.js production build.',
+                'Using almostnode’s browser Next.js server; compatible API Routes and Route Handlers run per request in the browser preview. Skipped the native Next.js production build.',
               );
               continue;
             }
@@ -245,7 +245,7 @@ import('${scriptPath}').catch(err => console.error('[Runner Error]', err));
                 const errorMsg = commandOutput.length
                   ? `Command '${cmdString}' failed with exit code ${result.exitCode}. See the preceding build output.`
                   : nextBuild
-                    ? 'Next.js build exited without diagnostic output. The browser runtime cannot start the Next.js server build pipeline or run server components and route handlers. A complete Next.js preview requires a Node.js server runtime.'
+                    ? 'Next.js build exited without diagnostic output. The native production build is unavailable in the browser runtime. Compatible API Routes and Route Handlers can still run through almostnode; server components and some Node.js APIs are unsupported.'
                     : `Command '${cmdString}' failed with exit code ${result.exitCode} and produced no output.`;
                 this.onLog(errorMsg);
                 throw new Error(errorMsg);
