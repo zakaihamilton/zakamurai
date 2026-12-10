@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { RUNTIME_ASSET_MANIFEST, patchResolverCode } from '../../scripts/runtime-assets';
+import {
+  RUNTIME_ASSET_MANIFEST,
+  patchReactRuntimeCode,
+  patchResolverCode,
+} from '../../scripts/runtime-assets';
 
 describe('runtime asset manifest', () => {
   it('keeps the RAG WASM surface limited to the supported CPU paths', () => {
@@ -28,6 +32,32 @@ describe('runtime asset manifest', () => {
 
     expect(() => patchResolverCode('range = range.trim();\nrange = range.trim();')).toThrow(
       'Expected one npm resolver marker',
+    );
+  });
+
+  it('fixes React JSX runtime URLs in the copied browser runtime', () => {
+    const source = [
+      '"react/jsx-runtime": `${REACT_CDN}&dev/jsx-runtime`,',
+      '"react/jsx-dev-runtime": `${REACT_CDN}&dev/jsx-dev-runtime`,',
+      '"react/": "${REACT_CDN}&dev/",',
+      '"react/": "${REACT_CDN}&dev/",',
+      '"react/": "${REACT_CDN}&dev/",',
+      '"react-dom/": "${REACT_DOM_CDN}&dev/",',
+      '"react-dom/": "${REACT_DOM_CDN}&dev/",',
+      '"react-dom/": "${REACT_DOM_CDN}&dev/"',
+    ].join('\n');
+
+    const patched = patchReactRuntimeCode(source);
+
+    expect(patched).toContain('"react/jsx-runtime": `${REACT_CDN}/jsx-runtime?dev`,');
+    expect(patched).toContain('"react/jsx-dev-runtime": `${REACT_CDN}/jsx-dev-runtime?dev`,');
+    expect(patched.match(/"react\/": "\$\{REACT_CDN\}\/"/g)).toHaveLength(3);
+    expect(patched.match(/"react-dom\/": "\$\{REACT_DOM_CDN\}\/"[,]?/g)).toHaveLength(3);
+  });
+
+  it('rejects an unexpected almostnode React runtime bundle', () => {
+    expect(() => patchReactRuntimeCode('')).toThrow(
+      'Expected 1 React runtime mapping(s) in <inline>, found 0',
     );
   });
 });

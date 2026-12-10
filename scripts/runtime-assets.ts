@@ -20,6 +20,13 @@ const WASM_DEST = join(ROOT, 'public', 'wasm');
 const ESBUILD_DEST = join(ROOT, 'public', 'esbuild');
 const MAX_GENERATED_BYTES = 75 * 1024 * 1024;
 const RESOLVER_MARKERS = ['range = range.trim();', 'range2 = range2.trim();'] as const;
+const REACT_RUNTIME_MARKERS = [
+  ['"react/jsx-runtime": `${REACT_CDN}&dev/jsx-runtime`,', '"react/jsx-runtime": `${REACT_CDN}/jsx-runtime?dev`,'],
+  ['"react/jsx-dev-runtime": `${REACT_CDN}&dev/jsx-dev-runtime`,', '"react/jsx-dev-runtime": `${REACT_CDN}/jsx-dev-runtime?dev`,'],
+  ['"react/": "${REACT_CDN}&dev/",', '"react/": "${REACT_CDN}/",'],
+  ['"react-dom/": "${REACT_DOM_CDN}&dev/",', '"react-dom/": "${REACT_DOM_CDN}/",'],
+  ['"react-dom/": "${REACT_DOM_CDN}&dev/"', '"react-dom/": "${REACT_DOM_CDN}/"'],
+] as const;
 
 export const RUNTIME_ASSET_MANIFEST = {
   onnx: [
@@ -55,8 +62,28 @@ export function patchResolverCode(sourceCode: string, filePath = '<inline>'): st
   return sourceCode.replace(resolverMarker, resolverPatch);
 }
 
+export function patchReactRuntimeCode(sourceCode: string, filePath = '<inline>'): string {
+  let patched = sourceCode;
+  for (const [marker, replacement] of REACT_RUNTIME_MARKERS) {
+    const occurrences = patched.split(marker).length - 1;
+    const expectedOccurrences = marker.startsWith('"react/":') ? 3 :
+      marker.startsWith('"react-dom/":') && marker.endsWith(',') ? 2 : 1;
+    if (occurrences !== expectedOccurrences) {
+      throw new Error(
+        `Expected ${expectedOccurrences} React runtime mapping(s) in ${filePath}, found ${occurrences} for ${marker}.`,
+      );
+    }
+    patched = patched.replaceAll(marker, replacement);
+  }
+  return patched;
+}
+
 function patchResolver(filePath: string): void {
   writeFileSync(filePath, patchResolverCode(readFileSync(filePath, 'utf8'), filePath));
+}
+
+function patchReactRuntime(filePath: string): void {
+  writeFileSync(filePath, patchReactRuntimeCode(readFileSync(filePath, 'utf8'), filePath));
 }
 
 function clearDirectory(directory: string): void {
@@ -84,6 +111,7 @@ function setupAlmostnode(): void {
   }
 
   patchResolver(join(ALMOSTNODE_DEST, 'index.mjs'));
+  patchReactRuntime(join(ALMOSTNODE_DEST, 'index.mjs'));
 
   for (const name of runtimeWorkerNames()) {
     copyFile(join(ALMOSTNODE_SOURCE, 'assets', name), join(ALMOSTNODE_DEST, 'assets', name));
