@@ -1,6 +1,6 @@
+import { describe, expect, it, vi } from 'vitest';
 import type { FlatTreeRow } from '@/components/App/types';
 import { asTreeNode, makeNormalizedTreeNode, makeTreeNode } from '@/test-utils/treeMocks';
-import { describe, expect, it, vi } from 'vitest';
 import {
   addNodeAtPath,
   buildTreeFromPaths,
@@ -173,6 +173,24 @@ describe('TreeUtils', () => {
     it('normalizes and appends if path is empty', () => {
       const result = addNodeAtPath([], [], asTreeNode({ name: 'index.js', kind: 'file' }));
       expect(result[0]?.name).toBe('index.js');
+    });
+
+    it('preserves the full path when adding a file inside nested folders', () => {
+      const withApp = addNodeAtPath([], [], asTreeNode({ name: 'app', kind: 'directory' }));
+      const withApi = addNodeAtPath(
+        withApp,
+        ['app'],
+        asTreeNode({ name: 'api', kind: 'directory' }),
+      );
+      const withRoute = addNodeAtPath(
+        withApi,
+        ['app', 'api'],
+        asTreeNode({ name: 'route.ts', kind: 'file' }),
+      );
+
+      expect(withRoute[0]?.children?.[0]?.path).toEqual(['app', 'api']);
+      expect(withRoute[0]?.children?.[0]?.children?.[0]?.path).toEqual(['app', 'api', 'route.ts']);
+      expect(findNodeAtPath(withRoute, ['app', 'api', 'route.ts'])?.name).toBe('route.ts');
     });
   });
 

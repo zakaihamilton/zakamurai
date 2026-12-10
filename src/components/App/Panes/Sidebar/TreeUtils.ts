@@ -209,11 +209,23 @@ export const isValidEntryName = (name: string): boolean =>
       !Array.from(name).some((character) => character.charCodeAt(0) < 32),
   );
 
-export const addNodeAtPath = (nodes: TreeNode[], path: string[], node: TreeNode): TreeNode[] => {
-  if (path.length === 0) return normalizeChildren([...nodes, node]);
+export const addNodeAtPath = (
+  nodes: TreeNode[],
+  path: string[],
+  node: TreeNode,
+  parentPath: string[] = [],
+): TreeNode[] => {
+  if (path.length === 0) {
+    return normalizeChildren([...nodes, { ...node, path: [...parentPath, node.name] }], parentPath);
+  }
   return nodes.map((current) => {
     if (current.name !== path[0]) return current;
-    return { ...current, children: addNodeAtPath(current.children || [], path.slice(1), node) };
+    const currentPath = [...parentPath, current.name];
+    return {
+      ...current,
+      path: currentPath,
+      children: addNodeAtPath(current.children || [], path.slice(1), node, currentPath),
+    };
   });
 };
 
