@@ -441,6 +441,34 @@ function sessionIdFromPreviewPath(pathname) {
   return match ? decodeURIComponent(match[1]) : null;
 }
 
+function sessionIdFromClientUrl(value) {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    const pathSession = sessionIdFromPreviewPath(url.pathname);
+    if (pathSession) return pathSession;
+
+    const isPreviewHostPath =
+      url.pathname === '/' ||
+      isPreviewBootstrapPath(url.pathname) ||
+      url.pathname === '/preview-host' ||
+      url.pathname.startsWith('/preview-host/');
+    return isPreviewHostPath ? url.searchParams.get('session') : null;
+  } catch {
+    return null;
+  }
+}
+
+async function sessionIdFromClient(event) {
+  if (!event.clientId) return null;
+  try {
+    const client = await self.clients.get(event.clientId);
+    return sessionIdFromClientUrl(client?.url);
+  } catch {
+    return null;
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
@@ -495,6 +523,34 @@ self.addEventListener('fetch', (event) => {
           bridge.ideOrigin,
         ),
       ),
+    );
+    return;
+  }
+
+  // almostnode's App Router and transformed modules use absolute
+  // /__virtual__/<port>/ URLs. On the isolated preview host, the scoped worker
+  // must resolve those requests through the preview client that loaded them.
+  if (url.pathname.startsWith('/__virtual__/')) {
+    event.respondWith(
+      (async () => {
+        const referrer = event.request.referrer ? new URL(event.request.referrer) : null;
+        const sessionId =
+          sessionIdFromPreviewPath(referrer?.pathname || '') || (await sessionIdFromClient(event));
+        const bridge = getBridge(sessionId);
+        if (!sessionId || !bridge || !pickPort(bridge)) return fetch(event.request);
+
+        return handleVirtualRequest(sessionId, event.request, `${url.pathname}${url.search}`).catch(
+          (error) =>
+            previewResponse(
+              `Preview bridge error: ${error.message}`,
+              {
+                status: 502,
+                headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+              },
+              bridge.ideOrigin,
+            ),
+        );
+      })(),
     );
     return;
   }
