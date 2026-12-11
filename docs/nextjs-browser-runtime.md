@@ -11,8 +11,10 @@ compatible function requests from the isolated preview to that runtime:
 
 This is a browser preview implementation, not a deployed Node.js or Vercel Functions runtime.
 Function code executes in the browser runtime, so `process.env` is not a private secret store. Do
-not put credentials in project files or use this preview for production data access. Native Node.js
-modules and some Next.js server features, including Server Components, are not available.
+not put credentials in project files or use this preview for production data access. App Router
+pages and layouts that can execute in a browser are rendered in the preview. This does not implement
+React Server Components or Next.js's RSC pipeline: async Server Components, server-only modules,
+Server Actions, and native Node.js modules are not available.
 
 Pages Router API request bodies currently need to be JSON because almostnode's request shim parses
 them as JSON. The Pages Router `req` / `res` objects are lightweight shims rather than complete

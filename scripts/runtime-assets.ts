@@ -2,8 +2,8 @@ import {
   cpSync,
   existsSync,
   mkdirSync,
-  readFileSync,
   readdirSync,
+  readFileSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -21,12 +21,22 @@ const ESBUILD_DEST = join(ROOT, 'public', 'esbuild');
 const MAX_GENERATED_BYTES = 75 * 1024 * 1024;
 const RESOLVER_MARKERS = ['range = range.trim();', 'range2 = range2.trim();'] as const;
 const REACT_RUNTIME_MARKERS = [
-  ['"react/jsx-runtime": `${REACT_CDN}&dev/jsx-runtime`,', '"react/jsx-runtime": `${REACT_CDN}/jsx-runtime?dev`,'],
-  ['"react/jsx-dev-runtime": `${REACT_CDN}&dev/jsx-dev-runtime`,', '"react/jsx-dev-runtime": `${REACT_CDN}/jsx-dev-runtime?dev`,'],
+  [
+    '"react/jsx-runtime": `${REACT_CDN}&dev/jsx-runtime`,',
+    '"react/jsx-runtime": `${REACT_CDN}/jsx-runtime?dev`,',
+  ],
+  [
+    '"react/jsx-dev-runtime": `${REACT_CDN}&dev/jsx-dev-runtime`,',
+    '"react/jsx-dev-runtime": `${REACT_CDN}/jsx-dev-runtime?dev`,',
+  ],
   ['"react/": "${REACT_CDN}&dev/",', '"react/": "${REACT_CDN}/",'],
   ['"react-dom/": "${REACT_DOM_CDN}&dev/",', '"react-dom/": "${REACT_DOM_CDN}/",'],
   ['"react-dom/": "${REACT_DOM_CDN}&dev/"', '"react-dom/": "${REACT_DOM_CDN}/"'],
 ] as const;
+const APP_ROUTER_PATH_MARKER = `const [layouts, setLayouts] = React.useState([]);
+      const [path, setPath] = React.useState(window.location.pathname);`;
+const APP_ROUTER_PATH_REPLACEMENT = `const [layouts, setLayouts] = React.useState([]);
+      const [path, setPath] = React.useState(initialPathname);`;
 
 export const RUNTIME_ASSET_MANIFEST = {
   onnx: [
@@ -66,8 +76,11 @@ export function patchReactRuntimeCode(sourceCode: string, filePath = '<inline>')
   let patched = sourceCode;
   for (const [marker, replacement] of REACT_RUNTIME_MARKERS) {
     const occurrences = patched.split(marker).length - 1;
-    const expectedOccurrences = marker.startsWith('"react/":') ? 3 :
-      marker.startsWith('"react-dom/":') && marker.endsWith(',') ? 2 : 1;
+    const expectedOccurrences = marker.startsWith('"react/":')
+      ? 3
+      : marker.startsWith('"react-dom/":') && marker.endsWith(',')
+        ? 2
+        : 1;
     if (occurrences !== expectedOccurrences) {
       throw new Error(
         `Expected ${expectedOccurrences} React runtime mapping(s) in ${filePath}, found ${occurrences} for ${marker}.`,
@@ -78,12 +91,26 @@ export function patchReactRuntimeCode(sourceCode: string, filePath = '<inline>')
   return patched;
 }
 
+export function patchAppRouterPathCode(sourceCode: string, filePath = '<inline>'): string {
+  const occurrences = sourceCode.split(APP_ROUTER_PATH_MARKER).length - 1;
+  if (occurrences !== 1) {
+    throw new Error(
+      `Expected one App Router initial path marker in ${filePath}, found ${occurrences}.`,
+    );
+  }
+  return sourceCode.replace(APP_ROUTER_PATH_MARKER, APP_ROUTER_PATH_REPLACEMENT);
+}
+
 function patchResolver(filePath: string): void {
   writeFileSync(filePath, patchResolverCode(readFileSync(filePath, 'utf8'), filePath));
 }
 
 function patchReactRuntime(filePath: string): void {
   writeFileSync(filePath, patchReactRuntimeCode(readFileSync(filePath, 'utf8'), filePath));
+}
+
+function patchAppRouterPath(filePath: string): void {
+  writeFileSync(filePath, patchAppRouterPathCode(readFileSync(filePath, 'utf8'), filePath));
 }
 
 function clearDirectory(directory: string): void {
@@ -112,6 +139,7 @@ function setupAlmostnode(): void {
 
   patchResolver(join(ALMOSTNODE_DEST, 'index.mjs'));
   patchReactRuntime(join(ALMOSTNODE_DEST, 'index.mjs'));
+  patchAppRouterPath(join(ALMOSTNODE_DEST, 'index.mjs'));
 
   for (const name of runtimeWorkerNames()) {
     copyFile(join(ALMOSTNODE_SOURCE, 'assets', name), join(ALMOSTNODE_DEST, 'assets', name));
