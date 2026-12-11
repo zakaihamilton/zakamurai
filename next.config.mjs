@@ -11,6 +11,7 @@ const bundleAnalyzer = withBundleAnalyzer({
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   webpack: (config, { webpack }) => {
     config.experiments = {
       ...config.experiments,

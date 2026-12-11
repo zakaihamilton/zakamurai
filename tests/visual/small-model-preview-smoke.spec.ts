@@ -59,8 +59,20 @@ const SEEDED_FILES = {
     'import React from "react";\nimport ReactDOM from "react-dom/client";\nimport App from "./App";\n\nReactDOM.createRoot(document.getElementById("root")).render(\n  <React.StrictMode>\n    <App />\n  </React.StrictMode>\n);',
   'src/App.jsx': NOTES_APP,
   'src/App.module.css': NOTES_CSS,
+  'index.html': `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Notes</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>`,
   'package.json':
-    '{\n  "name": "small-model-notes",\n  "private": true,\n  "version": "0.1.0",\n  "type": "module",\n  "scripts": {\n    "dev": "vite",\n    "build": "vite build",\n    "preview": "vite preview"\n  },\n  "dependencies": {\n    "react": "^19.0.0",\n    "react-dom": "^19.0.0"\n  }\n}',
+    '{\n  "name": "small-model-notes",\n  "private": true,\n  "version": "0.1.0",\n  "type": "module",\n  "scripts": {\n    "dev": "vite",\n    "build": "vite build",\n    "preview": "vite preview"\n  },\n  "dependencies": {\n    "react": "^19.0.0",\n    "react-dom": "^19.0.0"\n  },\n  "devDependencies": {\n    "vite": "^8.4.0"\n  }\n}',
 };
 
 async function seedFileContents(
@@ -94,6 +106,15 @@ test.describe('small-model IDE preview smoke', () => {
   test('builds seeded notes files and shows them in the Preview iframe', async ({ page }) => {
     test.setTimeout(180_000);
     await seedFileContents(page, SEEDED_FILES);
+    // Compile Next's preview-host route before the IDE page opens a live HMR
+    // connection. First-load route compilation can otherwise reload the IDE
+    // while its browser compiler is holding an in-memory preview.
+    const previewPort = process.env.PLAYWRIGHT_PREVIEW_PORT || '3101';
+    const previewHostResponse = await page.request.get(
+      `http://localhost:${previewPort}/?session=playwright-warmup&zakamurai-surface=preview`,
+    );
+    expect(previewHostResponse.ok()).toBe(true);
+
     await page.goto('/');
     await expect(page.getByText('Initializing workspace...')).not.toBeVisible({ timeout: 60000 });
     await page.waitForSelector('[data-testid]', { state: 'visible', timeout: 30000 });
@@ -102,20 +123,16 @@ test.describe('small-model IDE preview smoke', () => {
       timeout: 30000,
     });
     await page.getByTestId('compile-btn').filter({ visible: true }).click();
-    await expect(page.getByTestId('preview-tab').filter({ visible: true })).toBeVisible({
-      timeout: 120000,
-    });
+    await expect(page.getByText('Project compiled successfully')).toBeVisible({ timeout: 120000 });
     await page.getByTestId('preview-tab').filter({ visible: true }).click();
-    await page.waitForTimeout(2500);
 
+    const frame = page.frameLocator('iframe').first();
+    await expect(frame.getByRole('heading', { name: 'Notes' })).toBeVisible({ timeout: 30000 });
     mkdirSync('test-results/small-model-preview', { recursive: true });
     await page.screenshot({
       path: 'test-results/small-model-preview/ide_preview_seeded_notes.png',
       fullPage: true,
     });
-
-    const frame = page.frameLocator('iframe').first();
-    await expect(frame.getByRole('heading', { name: 'Notes' })).toBeVisible({ timeout: 30000 });
     await frame.locator('#note').fill('seeded from small-model path');
     await frame.getByRole('button', { name: 'Add note' }).click();
     await expect(frame.getByText('seeded from small-model path')).toBeVisible();
