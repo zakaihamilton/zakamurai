@@ -79,7 +79,7 @@ export default function ProjectCompatibility() {
       </div>
       <p className={styles.summary}>
         {report.compatibility.nextServerlessFunctions
-          ? 'almostnode can run compatible Next.js API Routes and Route Handlers in the browser preview. This is not a secure production server and does not support every Node.js API.'
+          ? 'Compatible Node.js server apps are supported in the browser preview through almostnode. Next.js pages, API Routes, and Route Handlers run there; some Node.js APIs and Next.js features are unavailable.'
           : report.compatibility.browserBuild
             ? 'The build script matches Zakamurai’s browser bundler.'
             : 'Zakamurai can preview this project, but its build/runtime support may be limited.'}
