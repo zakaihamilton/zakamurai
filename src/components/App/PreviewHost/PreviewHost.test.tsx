@@ -127,7 +127,7 @@ describe('PreviewHost', () => {
     const worker = {
       state: 'activated' as ServiceWorkerState,
       scriptURL:
-        'http://localhost:3001/__preview/sw.js?v=32&ideOrigin=http%3A%2F%2Flocalhost%3A3000',
+        'http://localhost:3001/__preview/sw.js?v=33&ideOrigin=http%3A%2F%2Flocalhost%3A3000',
       postMessage: vi.fn((message: { type?: string }) => {
         if (message.type !== 'claim') return;
         controller = worker as unknown as ServiceWorker;
@@ -217,7 +217,7 @@ describe('PreviewHost', () => {
     );
     expect(legacyRegistration.unregister).toHaveBeenCalledOnce();
     expect(serviceWorker.register).toHaveBeenCalledWith(
-      expect.stringContaining('/__preview/sw.js?v=32'),
+      expect.stringContaining('/__preview/sw.js?v=33'),
       { scope: '/' },
     );
     expect(controller).toBe(worker);
