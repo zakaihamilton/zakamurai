@@ -1,7 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const idePort = Number(process.env.PLAYWRIGHT_IDE_PORT || 3000);
-const previewPort = Number(process.env.PLAYWRIGHT_PREVIEW_PORT || 3001);
+// Keep the E2E servers separate from an ordinary local dev session. Reusing a
+// server on :3000 can leave the preview app's compiled origins out of sync with
+// the isolated proxy used by this config.
+const idePort = Number(process.env.PLAYWRIGHT_IDE_PORT || 3100);
+const previewPort = Number(process.env.PLAYWRIGHT_PREVIEW_PORT || 3101);
 const baseURL = `http://localhost:${idePort}`;
 
 /**
@@ -43,9 +46,9 @@ export default defineConfig({
   ],
   webServer: {
     // Build/preview regression exercises the production two-origin boundary.
-    command: `PLAYWRIGHT_IDE_PORT=${idePort} PLAYWRIGHT_PREVIEW_PORT=${previewPort} npm run dev:isolated`,
+    command: `NEXT_DIST_DIR=.next-e2e PLAYWRIGHT_IDE_PORT=${idePort} PLAYWRIGHT_PREVIEW_PORT=${previewPort} npm run dev:isolated`,
     url: `http://127.0.0.1:${idePort}`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     stdout: 'ignore',
     stderr: 'pipe',
     timeout: 120000,

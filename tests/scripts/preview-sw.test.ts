@@ -24,6 +24,24 @@ describe('preview service worker session routing', () => {
     );
   });
 
+  it('routes almostnode module URLs through the preview client session', () => {
+    const virtualStart = previewWorker.indexOf("if (url.pathname.startsWith('/__virtual__/'))");
+    const virtualEnd = previewWorker.indexOf("if (url.pathname === '/dist'", virtualStart);
+    const virtualRouting = previewWorker.slice(virtualStart, virtualEnd);
+
+    expect(virtualRouting).toContain('sessionIdFromClient(event)');
+    expect(virtualRouting).toContain('if (!sessionId || !bridge || !pickPort(bridge))');
+    expect(virtualRouting).toContain('`${url.pathname}${url.search}`');
+  });
+
+  it('uses client URL sessions only for trusted preview host paths', () => {
+    expect(previewWorker).toContain('function sessionIdFromClientUrl(value)');
+    expect(previewWorker).toContain('const isPreviewHostPath =');
+    expect(previewWorker).toContain(
+      "return isPreviewHostPath ? url.searchParams.get('session') : null;",
+    );
+  });
+
   it('pins reconnect postMessage to configured IDE origin aliases', () => {
     const reconnectStart = previewWorker.indexOf('function lostConnectionPage(');
     const reconnectEnd = previewWorker.indexOf('function sessionIdFromPreviewPath', reconnectStart);

@@ -126,7 +126,8 @@ describe('PreviewHost', () => {
     let controller: ServiceWorker | null = null;
     const worker = {
       state: 'activated' as ServiceWorkerState,
-      scriptURL: 'http://localhost:3001/__preview/sw.js?v=29',
+      scriptURL:
+        'http://localhost:3001/__preview/sw.js?v=33&ideOrigin=http%3A%2F%2Flocalhost%3A3000',
       postMessage: vi.fn((message: { type?: string }) => {
         if (message.type !== 'claim') return;
         controller = worker as unknown as ServiceWorker;
@@ -142,8 +143,17 @@ describe('PreviewHost', () => {
       installing: null,
       waiting: null,
     } as unknown as ServiceWorkerRegistration;
+    const legacyRegistration = {
+      scope: 'http://localhost:3001/__preview/',
+      active: {
+        scriptURL:
+          'http://localhost:3001/__preview/sw.js?v=31&ideOrigin=http%3A%2F%2Flocalhost%3A3000',
+      },
+      unregister: vi.fn(async () => true),
+    } as unknown as ServiceWorkerRegistration;
     const serviceWorker = Object.assign(new EventTarget(), {
       controller,
+      getRegistration: vi.fn(async () => legacyRegistration),
       register: vi.fn(async () => registration),
       ready: Promise.resolve(registration),
     });
@@ -204,6 +214,11 @@ describe('PreviewHost', () => {
     expect(fetchSpy).toHaveBeenCalledWith(
       '/__preview/s123/dist/index.html',
       expect.objectContaining({ credentials: 'same-origin' }),
+    );
+    expect(legacyRegistration.unregister).toHaveBeenCalledOnce();
+    expect(serviceWorker.register).toHaveBeenCalledWith(
+      expect.stringContaining('/__preview/sw.js?v=33'),
+      { scope: '/' },
     );
     expect(controller).toBe(worker);
   });

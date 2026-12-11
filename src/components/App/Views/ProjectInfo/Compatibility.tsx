@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { collectWorkspaceFiles } from '@/components/AI/Agent/Snapshot';
 import { EditorState } from '@/components/App/Views/EditorArea';
 import {
@@ -6,7 +7,6 @@ import {
 } from '@/components/App/Views/EditorArea/EditorBuffers';
 import { useFileSystem } from '@/components/Storage';
 import { analyzeProjectHealth } from '@/contracts/project';
-import { useEffect, useRef, useState } from 'react';
 import { requireStore } from '../../types';
 import styles from './Compatibility.module.css';
 
@@ -78,9 +78,11 @@ export default function ProjectCompatibility() {
         <span className={`${styles.badge} ${styles[report.status]}`}>{report.status}</span>
       </div>
       <p className={styles.summary}>
-        {report.compatibility.browserBuild
-          ? 'The build script matches Zakamurai’s browser bundler.'
-          : 'Zakamurai can preview this project, but its build/runtime support may be limited.'}
+        {report.compatibility.nextServerlessFunctions
+          ? 'Compatible Node.js server apps are supported in the browser preview through almostnode. Next.js pages, API Routes, and Route Handlers run there; some Node.js APIs and Next.js features are unavailable.'
+          : report.compatibility.browserBuild
+            ? 'The build script matches Zakamurai’s browser bundler.'
+            : 'Zakamurai can preview this project, but its build/runtime support may be limited.'}
       </p>
       {visibleItems.length > 0 ? (
         <ul className={styles.items}>

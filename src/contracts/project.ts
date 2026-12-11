@@ -3,7 +3,14 @@ import { isBrowserBundleCommand, parseBuildCommand } from '@/utils/compiler/brow
 export type RuntimeCompatibilityReport = {
   supported: boolean;
   browserBuild: boolean;
-  scripts: Array<{ name: string; command: string; supported: boolean; reason?: string }>;
+  nextServerlessFunctions: boolean;
+  scripts: Array<{
+    name: string;
+    command: string;
+    supported: boolean;
+    browserBuild?: boolean;
+    reason?: string;
+  }>;
   unsupportedDependencies: string[];
   notes: string[];
 };
@@ -52,6 +59,7 @@ export function analyzeRuntimeCompatibility(
     return {
       supported: !error,
       browserBuild: false,
+      nextServerlessFunctions: false,
       scripts: [],
       unsupportedDependencies: [],
       notes: error
@@ -59,6 +67,10 @@ export function analyzeRuntimeCompatibility(
         : ['No package.json found; plain browser files can still be previewed.'],
     };
   }
+
+  const nextServerlessFunctions = [packageJson.dependencies, packageJson.devDependencies].some(
+    (group) => group && typeof group === 'object' && 'next' in group,
+  );
 
   const scripts =
     packageJson.scripts && typeof packageJson.scripts === 'object'
@@ -70,24 +82,33 @@ export function analyzeRuntimeCompatibility(
               const browserBuild =
                 parts.length > 0 &&
                 parts.every(([cmd, ...args]) => isBrowserBundleCommand(cmd, args));
+              const nextServerBuild =
+                nextServerlessFunctions && /(?:^|\s)next\s+build(?:\s|$)/.test(command as string);
               return {
                 name,
                 command: command as string,
-                supported: browserBuild || name !== 'build',
+                supported: browserBuild || nextServerBuild || name !== 'build',
+                browserBuild,
                 ...(browserBuild
                   ? {}
-                  : {
-                      reason:
-                        name === 'build'
-                          ? 'Build script is not a supported browser bundler command.'
-                          : 'Script is parsed but may depend on unavailable runtime APIs.',
-                    }),
+                  : name === 'build' && nextServerBuild
+                    ? {
+                        reason:
+                          'Runs through almostnode’s Next.js-compatible browser server; native Node.js APIs and some Next.js features remain unavailable.',
+                      }
+                    : {
+                        reason:
+                          name === 'build'
+                            ? 'Build script is not a supported browser bundler command.'
+                            : 'Script is parsed but may depend on unavailable runtime APIs.',
+                      }),
               };
             } catch (parseError) {
               return {
                 name,
                 command: command as string,
                 supported: false,
+                browserBuild: false,
                 reason: parseError instanceof Error ? parseError.message : String(parseError),
               };
             }
@@ -101,9 +122,14 @@ export function analyzeRuntimeCompatibility(
       (name) => PACKAGE_NAME.test(name) && NATIVE_DEPENDENCY_HINT.test(name),
     );
   });
-  const browserBuild = scripts.some((script) => script.name === 'build' && script.supported);
+  const browserBuild = scripts.some((script) => script.name === 'build' && script.browserBuild);
   const notes = [
     ...(browserBuild ? ['Build script is compatible with the browser bundler.'] : []),
+    ...(nextServerlessFunctions
+      ? [
+          'almostnode can run compatible Next.js Pages API routes and App Router route handlers in the browser preview; this does not provide private server secrets or full Node.js compatibility.',
+        ]
+      : []),
     ...(unsupportedDependencies.length
       ? ['Some dependencies look like native or Node-only packages.']
       : []),
@@ -112,6 +138,7 @@ export function analyzeRuntimeCompatibility(
   return {
     supported: !error && !scripts.some((script) => script.name === 'build' && !script.supported),
     browserBuild,
+    nextServerlessFunctions,
     scripts,
     unsupportedDependencies: [...new Set(unsupportedDependencies)],
     notes,
@@ -156,12 +183,22 @@ export function analyzeProjectHealth(files: Record<string, string> = {}): Projec
     });
   }
   const compatibility = analyzeRuntimeCompatibility(files);
+  if (compatibility.nextServerlessFunctions) {
+    items.push({
+      severity: 'info',
+      code: 'next-serverless-functions',
+      message:
+        'almostnode can run compatible Next.js API Routes and Route Handlers in the browser preview. This is not a secure production server: private secrets and some Node.js APIs are unavailable.',
+    });
+  }
   if (compatibility.scripts.some((script) => script.name === 'build' && !script.supported)) {
     items.push({
       severity: 'warning',
       code: 'unsupported-build-script',
       path: 'package.json',
-      message: 'The build script is not fully supported by the browser runtime.',
+      message:
+        compatibility.scripts.find((script) => script.name === 'build' && !script.supported)
+          ?.reason || 'The build script is not fully supported by the browser runtime.',
     });
   }
   for (const dependency of compatibility.unsupportedDependencies) {

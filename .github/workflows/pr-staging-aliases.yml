@@ -1,0 +1,85 @@
+name: PR staging aliases
+
+on:
+  deployment_status:
+
+permissions:
+  pull-requests: read
+
+jobs:
+  assign-aliases:
+    if: github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Assign branch staging aliases
+        env:
+          BRANCH_REF: ${{ github.event.deployment.ref }}
+          DEPLOYMENT_SHA: ${{ github.event.deployment.sha }}
+          TARGET_URL: ${{ github.event.deployment_status.target_url }}
+          ENVIRONMENT_URL: ${{ github.event.deployment_status.environment_url }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TEAM_ID: team_NokUzdlPnIiiWZW93hQYDszi
+        run: |
+          set -euo pipefail
+
+          if [[ -z "$VERCEL_TOKEN" ]]; then
+            echo "::warning title=Staging aliases not assigned::Add the VERCEL_TOKEN Actions secret to enable PR staging aliases."
+            exit 0
+          fi
+
+          branch="${BRANCH_REF#refs/heads/}"
+          deployment_url="${TARGET_URL:-$ENVIRONMENT_URL}"
+          if [[ -z "$branch" || -z "$DEPLOYMENT_SHA" || -z "$deployment_url" ]]; then
+            echo "::error::Deployment status is missing its branch, commit SHA, or target URL."
+            exit 1
+          fi
+
+          DEPLOYMENT_URL="$deployment_url" node -e '
+            const url = new URL(process.env.DEPLOYMENT_URL);
+            if (url.protocol !== "https:" || !url.hostname.endsWith(".vercel.app")) {
+              console.error("Refusing to alias a non-Vercel deployment URL.");
+              process.exit(1);
+            }
+          '
+
+          pulls="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls?state=open&per_page=100")"
+          pull_number="$(printf '%s\n' "$pulls" | jq -s -r --arg branch "$branch" --arg sha "$DEPLOYMENT_SHA" --arg repo "$GITHUB_REPOSITORY" '
+            [add[] | select(.head.ref == $branch and .head.sha == $sha and .head.repo.full_name == $repo)][0].number // empty
+          ')"
+
+          if [[ -z "$pull_number" ]]; then
+            echo "No open same-repository PR matches this deployment branch and commit; skipping aliases."
+            exit 0
+          fi
+
+          slug="$(printf '%s' "$branch" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//')"
+          suffix="-pr-${pull_number}"
+          max_slug_length=$((63 - ${#suffix}))
+          slug="${slug:0:max_slug_length}"
+          slug="${slug%-}"
+          if [[ -z "$slug" ]]; then
+            slug="pr-${pull_number}"
+          else
+            slug="${slug}${suffix}"
+          fi
+
+          deployment_segment="$(printf '%s' "$deployment_url" | jq -sRr @uri)"
+          assign_alias() {
+            local alias="$1"
+            local body
+            body="$(jq -cn --arg alias "$alias" '{alias: $alias}')"
+            curl --fail --silent --show-error --retry 2 --retry-all-errors \
+              --request POST \
+              "https://api.vercel.com/v2/deployments/${deployment_segment}/aliases?teamId=${VERCEL_TEAM_ID}" \
+              --header "Authorization: Bearer ${VERCEL_TOKEN}" \
+              --header "Content-Type: application/json" \
+              --data "$body" > /dev/null
+            echo "Assigned ${alias}"
+          }
+
+          assign_alias "${slug}.staging.zakamurai.com"
+          assign_alias "${slug}.preview.staging.zakamurai.com"

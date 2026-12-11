@@ -48,8 +48,11 @@ export type AlmostnodeContainer = {
   serverBridge?: {
     initServiceWorker: (options: { swUrl: string }) => Promise<void>;
     registerServer: (server: unknown, port: number) => void;
+    unregisterServer?: (port: number) => void;
   };
   devServer?: unknown;
+  devServerKind?: 'next' | 'vite';
+  devServerServiceWorkerReady?: boolean;
   teardown?: () => Promise<void>;
   destroy?: () => Promise<void>;
 };

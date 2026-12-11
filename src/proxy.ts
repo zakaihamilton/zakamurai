@@ -5,10 +5,12 @@ import {
   PREVIEW_SERVICE_WORKER_PATH,
   PREVIEW_SURFACE_PARAM,
   PREVIEW_SURFACE_VALUE,
+  deriveIdeHostFromPreview,
   expandOriginAliases,
   getPreviewFrameAncestors,
   getPreviewServiceWorkerAllowedHeader,
   isPreviewHost,
+  isStagingBranchPreviewHost,
 } from './components/App/Views/PreviewArea/previewOrigins';
 
 function getPreviewOriginUrl(): URL {
@@ -41,7 +43,10 @@ function isPreviewHostRequest(request: NextRequest): boolean {
     previewOrigin: previewOriginUrl.origin,
     isIsolated: true,
   };
-  return isPreviewHost(host, previewOrigins);
+  if (isPreviewHost(host, previewOrigins)) return true;
+
+  const hostname = (host || '').split(':')[0].toLowerCase();
+  return isStagingBranchPreviewHost(hostname);
 }
 
 function isLocalDevHost(request: NextRequest): boolean {
@@ -73,6 +78,9 @@ function resolveIdeOriginForPreviewHeaders(request: NextRequest): string | null 
   const hostname = hostHeader.split(':')[0];
   const proto = request.headers.get('x-forwarded-proto') || 'https';
   const portSuffix = hostHeader.includes(':') ? `:${hostHeader.split(':')[1]}` : '';
+  if (isStagingBranchPreviewHost(hostname)) {
+    return deriveIdeHostFromPreview(`${proto}://${hostname}${portSuffix}`);
+  }
   if (hostname.startsWith('preview.')) {
     return `${proto}://${hostname.slice('preview.'.length)}${portSuffix}`;
   }

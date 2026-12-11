@@ -1,10 +1,15 @@
+import type { StateStore } from 'triactor';
 import type { FileMap, RunManagerOptions } from '@/components/AI/types';
+import {
+  NEXT_SERVER_PREVIEW_ADDRESS,
+  NEXT_SERVER_PREVIEW_HTML,
+} from '@/components/App/PreviewState';
+import type { FileSystemApi } from '@/components/App/types';
 import {
   createEffectiveFileContentsSnapshot,
   createEffectivePreviewFileContentsSnapshot,
 } from '@/components/App/Views/EditorArea/EditorBuffers';
 import type { ExtendedEditorState } from '@/components/App/Views/EditorArea/types';
-import type { FileSystemApi } from '@/components/App/types';
 import Settings from '@/components/Storage/Settings';
 import { analyzeProjectHealth } from '@/contracts/project';
 import { createWorkspaceSnapshot } from '@/contracts/workspace';
@@ -16,7 +21,6 @@ import type {
 } from '@/types/domain-types';
 import type { RagWorkspaceFilterOptions } from '@/utils/rag/rag-files';
 import { selectRagWorkspaceFiles } from '@/utils/rag/rag-files';
-import type { StateStore } from 'triactor';
 import { toCompilerFs } from '../../../types';
 
 export async function prepareAgentRunContext({
@@ -218,29 +222,49 @@ export function createManagerToolOptions({
         let evidence = evidenceBridge.getLatestPreviewEvidence();
         if (previewState) {
           const container = compiler.container;
-          if (!container?.vfs?.existsSync('/dist/index.html')) {
+          const isNextServerPreview = container?.devServerKind === 'next' && container.serverBridge;
+          if (isNextServerPreview) {
+            tabState((draft) => {
+              const exists = draft.openTabs.some((tab) => tab.id === 'preview');
+              if (!exists) {
+                draft.openTabs = [
+                  ...draft.openTabs,
+                  { id: 'preview', type: 'preview', label: 'Preview' },
+                ];
+              }
+            });
+            previewState((draft) => {
+              draft.htmlContent = `${NEXT_SERVER_PREVIEW_HTML}\n<!-- zakamurai-ai-preview:${Date.now()} -->`;
+              draft.previewAddress = NEXT_SERVER_PREVIEW_ADDRESS;
+              draft.restoreError = null;
+              draft.compileError = null;
+              draft.serverError = null;
+              draft.isCompilerReady = true;
+            });
+          } else if (!container?.vfs?.existsSync('/dist/index.html')) {
             throw new Error('Compiled preview did not produce /dist/index.html.');
+          } else {
+            const html = container.vfs.readFileSync('/dist/index.html', 'utf8');
+            if (!html) throw new Error('Compiled preview produced an empty HTML entrypoint.');
+            container.vfs.writeFileSync('/index.html', html);
+            tabState((draft) => {
+              const exists = draft.openTabs.some((tab) => tab.id === 'preview');
+              if (!exists) {
+                draft.openTabs = [
+                  ...draft.openTabs,
+                  { id: 'preview', type: 'preview', label: 'Preview' },
+                ];
+              }
+            });
+            previewState((draft) => {
+              draft.htmlContent = `${html}\n<!-- zakamurai-ai-preview:${Date.now()} -->`;
+              draft.previewAddress = '/preview/dist/index.html';
+              draft.restoreError = null;
+              draft.compileError = null;
+              draft.serverError = null;
+              draft.isCompilerReady = true;
+            });
           }
-          const html = container.vfs.readFileSync('/dist/index.html', 'utf8');
-          if (!html) throw new Error('Compiled preview produced an empty HTML entrypoint.');
-          container.vfs.writeFileSync('/index.html', html);
-          tabState((draft) => {
-            const exists = draft.openTabs.some((tab) => tab.id === 'preview');
-            if (!exists) {
-              draft.openTabs = [
-                ...draft.openTabs,
-                { id: 'preview', type: 'preview', label: 'Preview' },
-              ];
-            }
-          });
-          previewState((draft) => {
-            draft.htmlContent = `${html}\n<!-- zakamurai-ai-preview:${Date.now()} -->`;
-            draft.previewAddress = '/preview/dist/index.html';
-            draft.restoreError = null;
-            draft.compileError = null;
-            draft.serverError = null;
-            draft.isCompilerReady = true;
-          });
           evidence = await evidenceBridge.waitForPreviewEvidence(evidenceRevision);
           if (!isWorkspaceCurrent()) {
             return { status: 'unavailable', diagnostics: 'Workspace changed during this run.' };

@@ -9,6 +9,8 @@ import {
   getPreviewServiceWorkerScope,
   isValidPreviewHandshake,
   originMatches,
+  PREVIEW_SERVICE_WORKER_PATH,
+  PREVIEW_SERVICE_WORKER_SCOPE,
   type PreviewHandshakeEvent,
 } from '../Views/PreviewArea/previewOrigins';
 import {
@@ -20,7 +22,7 @@ import {
 } from '../Views/PreviewArea/previewProtocol';
 import styles from './PreviewHost.module.css';
 
-const SW_VERSION = '31';
+const SW_VERSION = '33';
 const SESSION_WINDOW_NAME_PREFIXES = ['zakamurai-preview-tab-', 'zakamurai-preview-'];
 const CONNECT_TIMEOUT_MS = 15000;
 
@@ -119,13 +121,37 @@ async function ensureActiveWorker(registration: ServiceWorkerRegistration): Prom
   return registration.active;
 }
 
+async function unregisterLegacyPreviewWorker(swScope: string): Promise<void> {
+  if (swScope !== '/' || typeof navigator.serviceWorker.getRegistration !== 'function') return;
+
+  const legacyScope = new URL(PREVIEW_SERVICE_WORKER_SCOPE, window.location.origin).href;
+  const legacyRegistration = await navigator.serviceWorker.getRegistration(legacyScope);
+  if (!legacyRegistration || legacyRegistration.scope !== legacyScope) return;
+
+  const workers = [
+    legacyRegistration.active,
+    legacyRegistration.waiting,
+    legacyRegistration.installing,
+  ];
+  const isPreviewWorker = workers.some((worker) => {
+    if (!worker) return false;
+    try {
+      const scriptUrl = new URL(worker.scriptURL);
+      return (
+        scriptUrl.origin === window.location.origin &&
+        scriptUrl.pathname === PREVIEW_SERVICE_WORKER_PATH
+      );
+    } catch {
+      return false;
+    }
+  });
+
+  if (isPreviewWorker) await legacyRegistration.unregister();
+}
+
 async function waitForPreviewWorkerControl(registration: ServiceWorkerRegistration): Promise<void> {
   const controllingThisWorker = () =>
-    Boolean(
-      navigator.serviceWorker.controller &&
-        registration.active &&
-        navigator.serviceWorker.controller.scriptURL === registration.active.scriptURL,
-    );
+    Boolean(registration.active && navigator.serviceWorker.controller === registration.active);
   if (controllingThisWorker()) return;
   registration.active?.postMessage({ type: 'claim' });
   await new Promise<void>((resolve, reject) => {
@@ -240,6 +266,10 @@ export default function PreviewHost() {
       }
       try {
         const swScope = getPreviewServiceWorkerScope(origins);
+        // A prior deployment scoped the preview worker to /__preview/. That
+        // more-specific registration wins on the host page even after a root
+        // worker is installed, so remove only that legacy preview worker first.
+        await unregisterLegacyPreviewWorker(swScope);
         const registration = await navigator.serviceWorker.register(
           getServiceWorkerUrl(ideOrigin),
           {

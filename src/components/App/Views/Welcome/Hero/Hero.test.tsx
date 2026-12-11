@@ -14,6 +14,8 @@ describe('WelcomeHero', () => {
     expect(screen.getByText('Zero setup. Full workspace.')).toBeDefined();
     expect(screen.getByText('Go from idea to running app—right in your browser.')).toBeDefined();
     expect(screen.getByText(/Edit code, collaborate with private local AI/)).toBeDefined();
+    expect(screen.getByText(/compatible Node\.js server projects/)).toBeDefined();
+    expect(screen.getByText(/Next\.js pages and API routes run through almostnode/)).toBeDefined();
     expect(screen.getByText('Open')).toBeDefined();
     expect(screen.getByText('Preview')).toBeDefined();
   });

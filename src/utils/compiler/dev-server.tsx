@@ -35,12 +35,40 @@ type ViteDevServerInstance = {
   serveFile(filePath: string): DevServerResponse;
   notFound(pathname: string): DevServerResponse;
   serverError(error: unknown): DevServerResponse;
+  start?: () => void;
+  stop?: () => void;
 };
+
+type NextDevServerInstance = Pick<ViteDevServerInstance, 'handleRequest'> & {
+  start?: () => void;
+  stop?: () => void;
+};
+
+function isNextProject(vfs: VfsLike): boolean {
+  if (!vfs.existsSync('/package.json')) return false;
+  try {
+    const manifest = JSON.parse(vfs.readFileSync('/package.json', 'utf8')) as {
+      dependencies?: Record<string, unknown>;
+      devDependencies?: Record<string, unknown>;
+      scripts?: Record<string, string>;
+    };
+    const hasNext = Boolean(manifest.dependencies?.next || manifest.devDependencies?.next);
+    const hasNextScript = Object.values(manifest.scripts || {}).some((command) =>
+      /(?:^|\s)next\s+(?:dev|build|start)(?:\s|$)/.test(command),
+    );
+    return hasNext && hasNextScript;
+  } catch {
+    return false;
+  }
+}
 
 export async function setupSmartDevServer(
   container: AlmostnodeContainer,
   onLog: OnLog,
 ): Promise<void> {
+  const serverKind = isNextProject(container.vfs) ? 'next' : 'vite';
+  if (container.devServerKind === serverKind && container.devServer) return;
+
   const nativeImport = new Function('specifier', 'return import(specifier)') as (
     specifier: string,
   ) => Promise<{
@@ -48,8 +76,12 @@ export async function setupSmartDevServer(
       vfs: VfsLike,
       options: { port: number; root: string },
     ) => ViteDevServerInstance;
+    NextDevServer: new (
+      vfs: VfsLike,
+      options?: { port: number; root: string },
+    ) => NextDevServerInstance;
   }>;
-  const { ViteDevServer } = await nativeImport(ALMOSTNODE_RUNTIME_URL);
+  const { ViteDevServer, NextDevServer } = await nativeImport(ALMOSTNODE_RUNTIME_URL);
 
   class SmartViteDevServer extends (ViteDevServer as new (
     vfs: VfsLike,
@@ -153,17 +185,33 @@ export async function setupSmartDevServer(
   }
 
   if (container.serverBridge) {
-    const swUrl = '/__sw__.js';
-    try {
-      await container.serverBridge.initServiceWorker({ swUrl });
-    } catch (err) {
-      console.error('[DevServer] Service Worker registration FAILED:', err);
-      throw err;
+    if (!container.devServerServiceWorkerReady) {
+      try {
+        await container.serverBridge.initServiceWorker({ swUrl: '/__sw__.js' });
+        container.devServerServiceWorkerReady = true;
+      } catch (err) {
+        console.error('[DevServer] Service Worker registration FAILED:', err);
+        throw err;
+      }
     }
-    const devServer = new SmartViteDevServer(container.vfs, { port: 3000, root: '/' });
+
+    const previousServer = container.devServer as { stop?: () => void } | undefined;
+    previousServer?.stop?.();
+    container.serverBridge.unregisterServer?.(3000);
+
+    const devServer =
+      serverKind === 'next'
+        ? new NextDevServer(container.vfs, { port: 3000, root: '/' })
+        : new SmartViteDevServer(container.vfs, { port: 3000, root: '/' });
+    devServer.start?.();
     container.devServer = devServer;
+    container.devServerKind = serverKind;
     container.serverBridge.registerServer(devServer, 3000);
-    onLog('Service Worker registered. Smart virtual server started on port 3000.');
+    onLog(
+      serverKind === 'next'
+        ? 'Service Worker registered. almostnode Next.js server started on port 3000.'
+        : 'Service Worker registered. Smart virtual server started on port 3000.',
+    );
   } else {
     console.warn('[DevServer] container.serverBridge is missing!');
   }

@@ -40,6 +40,7 @@ Zakamurai keeps the core workflow in the browser:
 - **Editing and builds** remain available without local AI, so a device without WebGPU can still be used for browser-based projects.
 - **Project data** is stored in the browser. The File System Access API is optional and only available in compatible browsers.
 - **Preview isolation** uses a separate origin in configured production deployments, keeping preview code away from the IDE’s storage, cookies, and parent DOM.
+- **Next.js API Routes and Route Handlers** can run through almostnode in the browser preview. This is a compatibility preview, not a private or production serverless runtime; see [Next.js browser runtime support](./docs/nextjs-browser-runtime.md).
 
 ## Run locally
 

@@ -12,6 +12,8 @@ import { syncFilesToContainer } from './syncer';
 import type { AlmostnodeContainer, FolderTreeNode, LocalFsLike, OnLog, OnPhase } from './types';
 
 const loadBrowserBundler = () => import('./browser-bundler');
+const NPM_INSTALL_TIMEOUT_MS = 180000;
+const PROJECT_BUILD_TIMEOUT_MS = 120000;
 let compilerOperationQueue: Promise<void> = Promise.resolve();
 
 function serializeCompilerOperation<T>(operation: () => Promise<T>): Promise<T> {
@@ -29,6 +31,15 @@ function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promi
     timeoutId = setTimeout(() => reject(new Error(message)), ms);
   });
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timeoutId));
+}
+
+function isNextBuild(packageJson: Record<string, unknown>, buildCommand: string): boolean {
+  const dependencies = packageJson.dependencies;
+  const devDependencies = packageJson.devDependencies;
+  const hasNext = [dependencies, devDependencies].some(
+    (group) => group && typeof group === 'object' && 'next' in group,
+  );
+  return hasNext && /(?:^|\s)next\s+build(?:\s|$)/.test(buildCommand);
 }
 
 export class Compiler {
@@ -59,9 +70,7 @@ export class Compiler {
 
   async init(): Promise<AlmostnodeContainer> {
     this.onPhase('initializing');
-    const initPromise = initContainer(this.onLog, (container) =>
-      setupSmartDevServer(container, this.onLog),
-    );
+    const initPromise = initContainer(this.onLog);
 
     return await withTimeout(initPromise, 30000, 'Container initialization timed out after 30s');
   }
@@ -82,6 +91,7 @@ export class Compiler {
     this.onPhase('syncing');
     const container = await this.init();
     await syncFilesToContainer(container, fs, folderTree, fileContents, this.onLog);
+    await setupSmartDevServer(container, this.onLog);
   }
 
   async compile(
@@ -132,7 +142,13 @@ export class Compiler {
           onProgress: (msg: string) => this.onLog(`[NPM] ${msg}`),
         });
 
-        await withTimeout(installPromise, 60000, 'NPM install timed out after 60s');
+        await withTimeout(
+          installPromise,
+          NPM_INSTALL_TIMEOUT_MS,
+          'NPM install timed out after 180s. Large framework packages can take longer to transform in the browser.',
+        );
+
+        await setupSmartDevServer(container, this.onLog);
 
         if (scripts?.build) {
           this.onPhase('bundling');
@@ -150,6 +166,13 @@ export class Compiler {
             this.onLog(`-> Executing: ${cmdString}`);
             const cmd = parts[0];
             const args = parts.slice(1);
+
+            if (isNextBuild(packageJson, cmdString) && container.devServerKind === 'next') {
+              this.onLog(
+                'Using almostnode’s browser Next.js server; compatible API Routes and Route Handlers run per request in the browser preview. Skipped the native Next.js production build.',
+              );
+              continue;
+            }
 
             const knownBinaries: Record<string, string> = {
               tsc: '/node_modules/typescript/bin/tsc',
@@ -174,6 +197,7 @@ import('${scriptPath}').catch(err => console.error('[Runner Error]', err));
               vfs.writeFileSync('/.almostnode-runner.js', proxyCode);
               await runtime.runFileAsync('/.almostnode-runner.js');
             } else {
+              const commandOutput: string[] = [];
               const runPromise = container.run(cmdString, {
                 env: {
                   NODE_ENV: 'production',
@@ -183,25 +207,36 @@ import('${scriptPath}').catch(err => console.error('[Runner Error]', err));
                 onStdout: (data) => {
                   if (data) {
                     const msg = data.toString().trim();
-                    if (msg) this.onLog(msg);
+                    if (msg) {
+                      commandOutput.push(msg);
+                      this.onLog(msg);
+                    }
                   }
                 },
                 onStderr: (data) => {
                   if (data) {
                     const msg = data.toString().trim();
-                    if (msg) this.onLog(`ERR: ${msg}`);
+                    if (msg) {
+                      commandOutput.push(msg);
+                      this.onLog(`ERR: ${msg}`);
+                    }
                   }
                 },
               });
 
               const result = await withTimeout(
                 runPromise,
-                30000,
-                `Command '${cmdString}' timed out after 30s`,
+                PROJECT_BUILD_TIMEOUT_MS,
+                `Command '${cmdString}' timed out after 120s`,
               );
 
               if (result.exitCode !== 0) {
-                const errorMsg = `Command '${cmdString}' failed with exit code ${result.exitCode}`;
+                const nextBuild = isNextBuild(packageJson, cmdString);
+                const errorMsg = commandOutput.length
+                  ? `Command '${cmdString}' failed with exit code ${result.exitCode}. See the preceding build output.`
+                  : nextBuild
+                    ? 'Next.js build exited without diagnostic output. The native production build is unavailable in the browser runtime. Compatible API Routes and Route Handlers can still run through almostnode; server components and some Node.js APIs are unsupported.'
+                    : `Command '${cmdString}' failed with exit code ${result.exitCode} and produced no output.`;
                 this.onLog(errorMsg);
                 throw new Error(errorMsg);
               }
@@ -284,8 +319,8 @@ import('${scriptPath}').catch(err => console.error('[Runner Error]', err));
         includeDev: true,
         onProgress: (msg: string) => this.onLog(`[NPM] ${msg}`),
       }),
-      60000,
-      'NPM install timed out after 60s',
+      NPM_INSTALL_TIMEOUT_MS,
+      'NPM install timed out after 180s. Large framework packages can take longer to transform in the browser.',
     );
 
     const output: string[] = [];
@@ -301,8 +336,8 @@ import('${scriptPath}').catch(err => console.error('[Runner Error]', err));
           onStdout: (data) => data && output.push(data.toString().trim()),
           onStderr: (data) => data && output.push(`ERR: ${data.toString().trim()}`),
         }),
-        30000,
-        `Command '${commandText}' timed out after 30s`,
+        PROJECT_BUILD_TIMEOUT_MS,
+        `Command '${commandText}' timed out after 120s`,
       );
       if (result.exitCode !== 0)
         throw new Error(

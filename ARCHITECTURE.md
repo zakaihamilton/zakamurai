@@ -110,6 +110,12 @@ AI changes must use project-relative paths. `validateAIChanges` rejects absolute
 - IDE and preview run on **different origins** in configured production deployments
   (`NEXT_PUBLIC_IDE_ORIGIN`, `NEXT_PUBLIC_PREVIEW_ORIGIN`). Direct `*.vercel.app`
   deployment URLs fail closed; users must open the IDE through its configured domain.
+- PR staging uses one-label branch aliases under `*.staging.zakamurai.com` for the IDE and
+  `*.preview.staging.zakamurai.com` for previews. Only hosts matching those exact suffixes are
+  paired; the preview host derives its IDE origin from the same branch label.
+- almostnode's Next.js preview server dispatches compatible Pages API Routes and App Router Route
+  Handlers inside the browser runtime. This is not a production serverless environment: do not rely
+  on private environment secrets or unsupported Node.js/server features there.
 - `PreviewBridge` (IDE side) and `PreviewHost` (preview origin) exchange a one-time `zakamurai-preview-connect` handshake with protocol version, session ID, and an ephemeral random capability before transferring a `MessagePort` to the service worker.
 - Preview error and reconnect messages pin `postMessage` to the IDE origin (`window.__zakamuraiPreviewParentOrigin`). Do not use wildcard target origins.
 - `isValidPreviewHandshake` in `previewOrigins.ts` is shared — do not relax checks on one side only.
