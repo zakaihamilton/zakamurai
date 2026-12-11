@@ -148,6 +148,14 @@ describe('isolated preview configuration', () => {
     expect(getPreviewServiceWorkerAllowedHeader(false)).toBe('/__preview/');
   });
 
+  it('lets the isolated preview worker serve virtual runtime module paths', () => {
+    expect(
+      getPreviewServiceWorkerScope(
+        previewOrigins({ previewOrigin: 'https://preview.example.com', useSurfaceQuery: true }),
+      ),
+    ).toBe('/');
+  });
+
   it('omits localhost from production frame-ancestors unless the IDE is local', () => {
     vi.stubEnv('NODE_ENV', 'production');
     vi.stubEnv('NEXT_PUBLIC_IDE_ORIGIN', 'https://www.zakamurai.com');

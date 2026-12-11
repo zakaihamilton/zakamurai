@@ -116,8 +116,12 @@ export function buildPreviewUrl(
   return url.toString();
 }
 
-export function getPreviewServiceWorkerScope(origins: PreviewOrigins | null | undefined): string {
-  return origins?.useSurfaceQuery ? PREVIEW_SERVICE_WORKER_SCOPE : '/';
+export function getPreviewServiceWorkerScope(_origins: PreviewOrigins | null | undefined): string {
+  // The preview server serves runtime modules from /__virtual__/<port>/ as
+  // well as project requests from /__preview/<session>/. On the isolated
+  // preview origin, the worker needs to control both paths. Requests without
+  // a valid session bridge are passed through by the worker fetch handler.
+  return '/';
 }
 
 export function derivePreviewHostFromIde(ideOrigin: string): string {
