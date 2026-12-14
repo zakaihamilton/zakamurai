@@ -201,6 +201,7 @@ function installPreviewDocument(entryUrl: string, html: string) {
   window.stop();
   window.history.replaceState(null, '', entryUrl);
   document.open();
+  // nosemgrep: zakamurai.js-document-write — intentionally replaces isolated preview host document
   document.write(html);
   document.close();
 }

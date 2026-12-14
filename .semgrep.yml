@@ -1,0 +1,48 @@
+rules:
+  - id: js-eval-detected
+    patterns:
+      - pattern: eval(...)
+    message: Avoid dynamic eval() execution; use structured parsing or explicit dispatch.
+    languages: [javascript, typescript]
+    severity: ERROR
+    paths:
+      exclude:
+        - "**/*.test.*"
+        - "**/*.spec.*"
+        - "**/tests/**"
+
+  - id: js-new-function-detected
+    patterns:
+      - pattern: new Function(...)
+    message: Avoid dynamic new Function() execution; use static functions instead.
+    languages: [javascript, typescript]
+    severity: ERROR
+    paths:
+      exclude:
+        - "**/*.test.*"
+        - "**/*.spec.*"
+        - "**/tests/**"
+
+  - id: js-document-write
+    patterns:
+      - pattern: document.write(...)
+    message: Avoid document.write(), which can introduce DOM XSS vulnerabilities.
+    languages: [javascript, typescript]
+    severity: WARNING
+    paths:
+      exclude:
+        - "**/*.test.*"
+        - "**/*.spec.*"
+        - "**/tests/**"
+
+  - id: js-innerhtml-assignment
+    patterns:
+      - pattern: $EL.innerHTML = $VAL
+    message: Avoid assigning raw strings to innerHTML; use textContent or sanitized DOM APIs.
+    languages: [javascript, typescript]
+    severity: WARNING
+    paths:
+      exclude:
+        - "**/*.test.*"
+        - "**/*.spec.*"
+        - "**/tests/**"

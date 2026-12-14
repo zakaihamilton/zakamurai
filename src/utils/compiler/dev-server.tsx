@@ -9,7 +9,9 @@ import {
   formatEsbuildTransformError,
 } from '@/components/App/Views/PreviewArea/previewErrorUtils';
 import { ALMOSTNODE_RUNTIME_URL } from './almostnode';
+
 export { buildCssModuleJavaScript, simpleHash } from './css-modules';
+
 import { buildCssModuleJavaScript } from './css-modules';
 import type { AlmostnodeContainer, OnLog, VfsLike } from './types';
 
@@ -69,6 +71,7 @@ export async function setupSmartDevServer(
   const serverKind = isNextProject(container.vfs) ? 'next' : 'vite';
   if (container.devServerKind === serverKind && container.devServer) return;
 
+  // nosemgrep: zakamurai.js-new-function-detected — bypass bundler rewrite for runtime ESM URL import
   const nativeImport = new Function('specifier', 'return import(specifier)') as (
     specifier: string,
   ) => Promise<{

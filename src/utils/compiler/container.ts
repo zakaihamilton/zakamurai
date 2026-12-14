@@ -65,6 +65,7 @@ export async function initContainer(
   _initPromise = (async () => {
     onLog('Starting almostnode container...');
     try {
+      // nosemgrep: zakamurai.js-new-function-detected — bypass bundler rewrite for runtime ESM URL import
       const nativeImport = new Function('specifier', 'return import(specifier)') as (
         specifier: string,
       ) => Promise<{
