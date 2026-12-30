@@ -1,0 +1,86 @@
+{
+  "baseURL": "http://127.0.0.1:3316",
+  "server": {
+    "command": [
+      "node",
+      "node_modules/next/dist/bin/next",
+      "dev",
+      "--webpack",
+      "--hostname",
+      "127.0.0.1",
+      "--port",
+      "3316"
+    ],
+    "timeoutMs": 180000
+  },
+  "screens": [
+    {
+      "name": "workspace",
+      "path": "/ui-preview?screen=workspace&scenario=populated&theme=dark",
+      "readySelector": "main[data-preview-ready=\"true\"] [aria-label=\"Preview screen\"]"
+    },
+    {
+      "name": "diff",
+      "path": "/ui-preview?screen=diff&scenario=populated&theme=dark",
+      "readySelector": "main[data-preview-ready=\"true\"] [aria-label=\"Preview screen\"]"
+    },
+    {
+      "name": "agent",
+      "path": "/ui-preview?screen=agent&scenario=populated&theme=dark",
+      "readySelector": "main[data-preview-ready=\"true\"] [aria-label=\"Preview screen\"]"
+    },
+    {
+      "name": "preview",
+      "path": "/ui-preview?screen=preview&scenario=populated&theme=dark",
+      "readySelector": "main[data-preview-ready=\"true\"] [aria-label=\"Preview screen\"]"
+    }
+  ],
+  "viewports": [
+    {
+      "name": "desktop-light",
+      "width": 1440,
+      "height": 900,
+      "colorScheme": "light"
+    },
+    {
+      "name": "mobile-dark",
+      "width": 390,
+      "height": 844,
+      "colorScheme": "dark"
+    }
+  ],
+  "checks": {
+    "overflow": "error",
+    "contrast": "warning",
+    "clipping": "warning"
+  },
+  "design": {
+    "selectors": [
+      "[aria-label=\"Preview screen\"]",
+      "[aria-label=\"Preview screen\"] h1",
+      "[aria-label=\"Preview screen\"] h2",
+      "[aria-label=\"Preview screen\"] p",
+      "[aria-label=\"Preview screen\"] button",
+      "[aria-label=\"Preview screen\"] textarea"
+    ],
+    "properties": [
+      "margin-top",
+      "margin-right",
+      "margin-bottom",
+      "margin-left",
+      "padding-top",
+      "padding-right",
+      "padding-bottom",
+      "padding-left",
+      "row-gap",
+      "column-gap",
+      "font-family",
+      "font-size",
+      "font-weight",
+      "line-height",
+      "color",
+      "background-color",
+      "border-radius"
+    ]
+  }
+}

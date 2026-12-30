@@ -97,4 +97,73 @@ describe('workspace fixtures', () => {
     expect(await screen.findByText('Explorer')).toBeTruthy();
     expect(screen.getByRole('tab', { name: /App.tsx/ })).toBeTruthy();
   });
+
+  it('switches themes and restores the selected scenario from the URL', async () => {
+    window.history.replaceState(
+      null,
+      '',
+      '/ui-preview?screen=preview&scenario=populated&theme=light',
+    );
+    render(<Preview />);
+    expect(await screen.findByRole('heading', { name: 'Welcome to our app' })).toBeTruthy();
+    expect(document.body.classList.contains('light')).toBe(true);
+    choosePreviewDropdownOption('Theme', 'Dark');
+    expect(document.body.classList.contains('light')).toBe(false);
+    expect(new URLSearchParams(window.location.search).get('theme')).toBe('dark');
+    choosePreviewDropdownOption('Scenario', 'Empty');
+    expect(screen.getByText('No Preview Available')).toBeTruthy();
+  });
+
+  it('falls back to valid defaults for unknown preview parameters', async () => {
+    window.history.replaceState(
+      null,
+      '',
+      '/ui-preview?screen=unknown&scenario=unknown&theme=unknown',
+    );
+    render(<Preview />);
+    expect(
+      await screen.findByRole('textbox', { name: 'Describe what you want to build' }),
+    ).toBeTruthy();
+    expect(document.body.classList.contains('light')).toBe(false);
+  });
+
+  it('shows storage notifications only when the fixture has a warning', async () => {
+    window.history.replaceState(null, '', '/ui-preview?screen=storage&scenario=empty');
+    render(<Preview />);
+    expect(await screen.findByText('No storage notification.')).toBeTruthy();
+    choosePreviewDropdownOption('Scenario', 'Populated');
+    expect(await screen.findByText(/Browser storage is running low/)).toBeTruthy();
+  });
+
+  it('shows model errors and lets the model dialog reopen', async () => {
+    window.history.replaceState(null, '', '/ui-preview?screen=models&scenario=error');
+    render(<Preview />);
+    expect(await screen.findByText('Example: model download failed.')).toBeTruthy();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Close dialog' })[0]);
+    expect(screen.queryByText('Example: model download failed.')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Open AI Models' }));
+    expect(await screen.findByRole('heading', { name: 'AI Models' })).toBeTruthy();
+  });
+
+  it('shows an empty workspace and closes dropdowns when the stage is used', async () => {
+    window.history.replaceState(null, '', '/ui-preview?screen=workspace&scenario=empty');
+    render(<Preview />);
+    expect(await screen.findByText('Explorer')).toBeTruthy();
+    const dropdown = screen
+      .getByText('Screen', { selector: '.ui-preview-dropdown__label' })
+      .closest('details');
+    if (!dropdown) throw new Error('Missing screen dropdown');
+    dropdown.open = true;
+    fireEvent.pointerDown(screen.getByRole('region', { name: 'Preview screen' }));
+    expect(dropdown.open).toBe(false);
+  });
+
+  it('renders an empty conversation and an unchanged diff', async () => {
+    window.history.replaceState(null, '', '/ui-preview?screen=agent&scenario=empty');
+    render(<Preview />);
+    expect(await screen.findByPlaceholderText('Tell the AI Manager what to do...')).toBeTruthy();
+    choosePreviewDropdownOption('Screen', 'Diff');
+    expect(screen.queryByText('Original')).toBeNull();
+    expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toContain('Hello, world!');
+  });
 });

@@ -73,7 +73,8 @@
     "health:accessibility": "eslint \"src/**/*.{jsx,tsx}\"",
     "health:visual": "pnpm exec playwright test --project=chromium tests/visual/regression.spec.ts tests/visual/ui-preview.spec.ts",
     "health:interactions": "vitest run src/components/App/Panes/Prompt/Reasoning/Reasoning.test.tsx",
-    "health:monorepo": "syncpack lint"
+    "health:monorepo": "syncpack lint",
+    "health:ui": "ui-preview check --format json"
   },
   "dependencies": {
     "@huggingface/transformers": "4.3.2",
@@ -86,7 +87,7 @@
     "react-dom": "19.3.1",
     "react-markdown": "10.1.0",
     "triactor": "^0.1.1",
-    "ui-preview-kit": "^0.1.3",
+    "ui-preview-kit": "^0.2.2",
     "visitoring": "^0.1.0"
   },
   "devDependencies": {
@@ -119,7 +120,7 @@
     "lint-staged": "17.6.2",
     "markdownlint-cli2": "^0.24.2",
     "promptfoo": "^0.126.0",
-    "repnix": "^1.3.1",
+    "repnix": "^1.4.0",
     "stylelint": "18.1.0",
     "stylelint-config-standard": "41.1.0",
     "syncpack": "^15.5.0",

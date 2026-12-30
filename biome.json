@@ -4,6 +4,7 @@
     "includes": [
       "**",
       "!**/.next",
+      "!**/.next-*",
       "!**/node_modules",
       "!**/next-env.d.ts",
       "!**/public/lib",
@@ -17,6 +18,8 @@
       "!**/.tmp_config",
       "!**/.tmp_home",
       "!**/.repnix",
+      "!**/.ui-preview",
+      "!**/ui-preview.baseline.json",
       "!**/coverage",
       "!**/out",
       "!**/build",
