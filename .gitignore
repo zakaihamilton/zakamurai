@@ -56,3 +56,5 @@ next-env.d.ts
 .cursor
 
 .repnix
+
+.ui-preview/

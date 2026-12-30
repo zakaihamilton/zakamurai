@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "severityThreshold": "error",
   "execution": {
-    "jobs": 2,
+    "jobs": 1,
     "timeoutSeconds": 300
   },
   "categories": {
@@ -19,6 +19,9 @@
       "mode": "required"
     },
     "styles": {
+      "mode": "required"
+    },
+    "ui-design": {
       "mode": "required"
     }
   }
