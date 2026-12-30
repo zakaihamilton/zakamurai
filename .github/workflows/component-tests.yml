@@ -33,14 +33,14 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Install Chromium and WebKit
+        run: pnpm exec playwright install --with-deps chromium webkit
+
       - name: Repository health
         run: pnpm run health
 
       - name: Prepare browser build assets
         run: pnpm run setup:almostnode && pnpm run setup:wasm
-
-      - name: Install Chromium and WebKit
-        run: pnpm exec playwright install --with-deps chromium webkit
 
       - name: Check formatting, linting, types, and styles
         run: pnpm run format:check && pnpm run lint && pnpm run stylelint && pnpm run typecheck
