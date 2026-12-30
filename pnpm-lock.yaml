@@ -25,7 +25,7 @@ packageExtensionsChecksum: sha256-JdZKrB+1ga3pDSF8NGpUM4wF3IuAzSLBQwB7J98ZMh4=
 
 patchedDependencies:
   ui-preview-kit@0.2.2:
-    hash: db72a1b58799c116e92d5bbfd5a81e3d99fcd58290c1fff75bb36c05e5a5001b
+    hash: 2d9a93ad8cc32b4cde30251cece79d8c0c6e78d2ba55ab45b579352d6ea50061
     path: patches/ui-preview-kit@0.2.2.patch
 
 importers:
@@ -64,7 +64,7 @@ importers:
         version: 0.1.1(react@19.3.1)
       ui-preview-kit:
         specifier: ^0.2.2
-        version: 0.2.2(patch_hash=db72a1b58799c116e92d5bbfd5a81e3d99fcd58290c1fff75bb36c05e5a5001b)(react@19.3.1)
+        version: 0.2.2(patch_hash=2d9a93ad8cc32b4cde30251cece79d8c0c6e78d2ba55ab45b579352d6ea50061)(react@19.3.1)
       visitoring:
         specifier: ^0.1.0
         version: 0.1.0(react@19.3.1)
@@ -14566,7 +14566,7 @@ snapshots:
 
   uc.micro@3.0.0: {}
 
-  ui-preview-kit@0.2.2(patch_hash=db72a1b58799c116e92d5bbfd5a81e3d99fcd58290c1fff75bb36c05e5a5001b)(react@19.3.1):
+  ui-preview-kit@0.2.2(patch_hash=2d9a93ad8cc32b4cde30251cece79d8c0c6e78d2ba55ab45b579352d6ea50061)(react@19.3.1):
     dependencies:
       react: 19.3.1
 

@@ -46,3 +46,15 @@ diff --git a/lib/runner.mjs b/lib/runner.mjs
                  ...compareDesign(
                    baseline,
                    screen.name,
+diff --git a/lib/server.mjs b/lib/server.mjs
+--- a/lib/server.mjs
++++ b/lib/server.mjs
+@@ -86,7 +86,7 @@
+           signal("SIGKILL");
+         }
+       }
+-      if (directory) await rm(directory, { recursive: true, force: true });
++      if (directory) await rm(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+     })());
+   return {
+     async start() {
