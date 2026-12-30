@@ -31,6 +31,7 @@ overrides:
   "@typescript-eslint/typescript-estree>typescript": npm:@typescript/typescript6@^6.0.2
   adm-zip: 0.6.1
   ink: 7.1.1
+  just-bash>papaparse: 5.7.1
   nanoid: 3.3.18
   postcss: 8.5.25
   sharp: 0.35.5
