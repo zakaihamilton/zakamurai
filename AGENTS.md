@@ -1,7 +1,5 @@
 # AGENTS.md
 
-Guidance for AI coding assistants and automated agents working in Zakamurai.
-
 ## Read first
 
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — proxy state rules, editor model, AI pipeline, preview security (non-negotiable).
