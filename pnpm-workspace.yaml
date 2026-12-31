@@ -31,9 +31,14 @@ overrides:
   "@typescript-eslint/typescript-estree>typescript": npm:@typescript/typescript6@^6.0.2
   adm-zip: 0.6.1
   ink: 7.1.1
+  # Scoped security fixes for transitive dependencies.
+  just-bash>minimatch: 11.0.25
+  just-bash>fast-xml-parser: 5.12.1
   just-bash>papaparse: 5.7.1
   nanoid: 3.3.18
+  onnxruntime-web>protobufjs: 7.6.6
   postcss: 8.5.25
+  semver@7.8.5: 7.8.6
   sharp: 0.35.5
   smol-toml: 1.9.0
   undici@^6.23.0: 6.29.1

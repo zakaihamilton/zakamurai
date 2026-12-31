@@ -119,3 +119,22 @@
   background: var(--bg-panel);
   border-bottom: 1px solid var(--border);
 }
+
+@media (width <= 768px) {
+  .workspaceHeader {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 6px 10px;
+  }
+
+  .workspaceHeader > :first-child {
+    grid-row: 2;
+  }
+
+  .workspaceHeader > :last-child {
+    grid-row: 1;
+    justify-self: end;
+    max-width: 100%;
+  }
+}

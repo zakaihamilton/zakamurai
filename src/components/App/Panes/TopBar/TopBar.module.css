@@ -57,10 +57,11 @@
   .header {
     --topbar-control-height: 40px;
 
-    height: 54px;
+    height: auto;
+    min-height: 54px;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-rows: 1fr;
+    grid-template-rows: auto auto;
     align-content: center;
     gap: 4px;
     padding: 6px 10px;
@@ -168,8 +169,8 @@
     --topbar-height: 46px;
     --topbar-control-height: 36px;
 
-    height: 46px;
-    padding: 0 6px;
+    min-height: 46px;
+    padding: 4px 6px;
     gap: 4px;
   }
 

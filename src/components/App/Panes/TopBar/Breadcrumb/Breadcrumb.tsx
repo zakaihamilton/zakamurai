@@ -1,11 +1,19 @@
+import { useEffect, useRef } from 'react';
 import { Icons } from '@/components/ui/Icons';
 import Tooltip from '@/components/ui/Tooltip';
 import type { BreadcrumbProps } from '../topbar-types';
 import styles from './Breadcrumb.module.css';
 
 export default function Breadcrumb({ breadcrumb, onBreadcrumbClick }: BreadcrumbProps) {
+  const navigationRef = useRef<HTMLElement>(null);
+  const path = breadcrumb.join('/');
+  useEffect(() => {
+    const navigation = navigationRef.current;
+    if (navigation && path) navigation.scrollLeft = navigation.scrollWidth;
+  }, [path]);
+
   return (
-    <nav className={styles.breadcrumb} aria-label="Breadcrumb">
+    <nav ref={navigationRef} className={styles.breadcrumb} aria-label="Breadcrumb">
       {breadcrumb.map((seg, i) => (
         <span key={breadcrumb.slice(0, i + 1).join('/')}>
           <Tooltip content={seg} className={styles.segmentTooltip}>
