@@ -30,13 +30,28 @@
 
 .addressText {
   flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.02em;
   user-select: text;
+}
+
+@media (width <= 600px) {
+  .toolbar {
+    flex-wrap: wrap;
+  }
+
+  .addressBar {
+    flex: 1 1 100%;
+  }
+
+  .toolbarActions {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    max-width: 100%;
+  }
 }
 
 .loadingDot {

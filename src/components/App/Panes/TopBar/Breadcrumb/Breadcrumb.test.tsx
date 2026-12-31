@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import Breadcrumb from './Breadcrumb';
 
 vi.mock('@/components/ui/Tooltip', () => ({
@@ -47,4 +47,28 @@ describe('Breadcrumb', () => {
     fireEvent.click(screen.getByText('src'));
     expect(onBreadcrumbClick).toHaveBeenCalledWith('src', 1);
   });
+});
+
+afterEach(() => vi.restoreAllMocks());
+
+it('scrolls to the current segment when the path changes', () => {
+  vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(500);
+  const onBreadcrumbClick = vi.fn();
+  const { rerender } = render(
+    <Breadcrumb breadcrumb={['Zakamurai', 'Project']} onBreadcrumbClick={onBreadcrumbClick} />,
+  );
+  const navigation = screen.getByRole('navigation', { name: 'Breadcrumb' });
+  expect(navigation.scrollLeft).toBe(500);
+  navigation.scrollLeft = 0;
+  rerender(
+    <Breadcrumb breadcrumb={['Zakamurai', 'Project']} onBreadcrumbClick={onBreadcrumbClick} />,
+  );
+  expect(navigation.scrollLeft).toBe(0);
+  rerender(
+    <Breadcrumb
+      breadcrumb={['Zakamurai', 'Project', 'App.tsx']}
+      onBreadcrumbClick={onBreadcrumbClick}
+    />,
+  );
+  expect(navigation.scrollLeft).toBe(500);
 });
