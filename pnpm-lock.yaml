@@ -28,11 +28,6 @@ overrides:
 
 packageExtensionsChecksum: sha256-JdZKrB+1ga3pDSF8NGpUM4wF3IuAzSLBQwB7J98ZMh4=
 
-patchedDependencies:
-  ui-preview-kit@0.2.2:
-    hash: 2d9a93ad8cc32b4cde30251cece79d8c0c6e78d2ba55ab45b579352d6ea50061
-    path: patches/ui-preview-kit@0.2.2.patch
-
 importers:
 
   .:
@@ -68,8 +63,8 @@ importers:
         specifier: ^0.1.1
         version: 0.1.1(react@19.3.1)
       ui-preview-kit:
-        specifier: ^0.2.2
-        version: 0.2.2(patch_hash=2d9a93ad8cc32b4cde30251cece79d8c0c6e78d2ba55ab45b579352d6ea50061)(react@19.3.1)
+        specifier: ^0.2.3
+        version: 0.2.3(react@19.3.1)
       visitoring:
         specifier: ^0.1.0
         version: 0.1.0(react@19.3.1)
@@ -6815,8 +6810,8 @@ packages:
   uc.micro@3.0.0:
     resolution: {integrity: sha512-U3PppEkleoTnIfi8BozMx3yju3qc/L6SwqWo2Sw+54PX+PX0q9I+r1Um5HCmqD7n9VDX5/v3vQH/AjA6deDdtw==}
 
-  ui-preview-kit@0.2.2:
-    resolution: {integrity: sha512-hiwRSIUVZBZuSsA440YrAeIuXMZPBRtZuNV4pxmhnYi1boVLef4MSd2PCU7Q5CwBL24jhw982dz+lqkXaSMolA==}
+  ui-preview-kit@0.2.3:
+    resolution: {integrity: sha512-dXeDNjARPpaGqz5m5Q4U7IvygRBAG3ETKluJii9qDgbDiVJqmefbEmBYHafIttTLtw3wUDZR7xadbkYutxWDBg==}
     hasBin: true
     peerDependencies:
       react: '>=19.0.0 <20'
@@ -14639,7 +14634,7 @@ snapshots:
 
   uc.micro@3.0.0: {}
 
-  ui-preview-kit@0.2.2(patch_hash=2d9a93ad8cc32b4cde30251cece79d8c0c6e78d2ba55ab45b579352d6ea50061)(react@19.3.1):
+  ui-preview-kit@0.2.3(react@19.3.1):
     dependencies:
       react: 19.3.1
 
