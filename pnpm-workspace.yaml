@@ -45,6 +45,3 @@ overrides:
   uuid: 11.1.1
   vite@^7: 7.3.7
   zod: 4.6.6
-
-patchedDependencies:
-  ui-preview-kit@0.2.2: patches/ui-preview-kit@0.2.2.patch

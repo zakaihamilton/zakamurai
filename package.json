@@ -87,7 +87,7 @@
     "react-dom": "19.3.1",
     "react-markdown": "10.1.0",
     "triactor": "^0.1.1",
-    "ui-preview-kit": "^0.2.2",
+    "ui-preview-kit": "^0.2.3",
     "visitoring": "^0.1.0"
   },
   "devDependencies": {
